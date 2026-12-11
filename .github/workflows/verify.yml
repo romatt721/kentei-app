@@ -15,5 +15,9 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
-      - run: npx tsc -b
+      # コードの書き方のチェック
+      - run: npm run lint
+      # 統計計算の検算（R・SciPy・数表の値との照合）
       - run: npm run verify
+      # 型チェック＋本番ビルド＋全ページのプリレンダリングが通ることの確認
+      - run: npm run build

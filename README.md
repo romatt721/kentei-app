@@ -2,9 +2,9 @@
 
 [![verify](https://github.com/romatt721/kentei-app/actions/workflows/verify.yml/badge.svg)](https://github.com/romatt721/kentei-app/actions/workflows/verify.yml)
 
-パラメトリック・ノンパラメトリック検定を選択してデータを入力するだけで、p値と判定が得られる統計解析Webアプリです。すべての計算はブラウザ内で完結し、データは外部に送信されません。
+パラメトリック・ノンパラメトリック検定を選択してデータを入力するだけで、p値と判定が得られる統計解析Webアプリです。すべての計算はブラウザ内で完結し、入力データは外部に送信されません。
 
-計算結果の検証方法（Rや数表との照合、検算スクリプトの中身）は [公開サイトの「計算結果の検証について」ページ](https://kentei-app-silk.vercel.app/verification) でも説明しています。
+計算結果の検証方法（R・SciPyや数表との照合、検算スクリプトの中身、既知の制限事項）は [公開サイトの「計算結果の検証について」ページ](https://kentei-app-silk.vercel.app/verification) でも説明しています。
 
 ## 実装済みの検定（全23種）
 
@@ -15,7 +15,7 @@
 ## 便利機能
 
 - **貼り付け一括入力**：Excelやスプレッドシートでコピーした範囲（タブ・カンマ・改行区切り）をデータ入力画面の先頭セルに貼り付けると、複数セルへ一括入力できます
-- **効果量の表示**：p値に加えて Cohen's d・η²（偏η²）・Cramér's V・効果量r・ケンドールのW などを、Cohen (1988) の目安に基づく解釈ラベル付きで表示します
+- **効果量の表示**：p値に加えて Cohen's d・η²（偏η²）・Cramér's V・効果量r・ケンドールのW などを、解釈ラベル（小・中・大）付きで表示します。目安は Cohen (1988) に基づきます（Cohen が定義していないケンドールのWなどは慣例的な目安）
 - **検定選択ガイド**：「何を調べたいか」「グループはいくつか」「対応の有無」などをいくつか答えると、状況に合った検定を提案するウィザード（`/guide`）。全23検定すべてに到達できます
 - **結果グラフ**：計算結果画面に、検定の種類に応じたグラフ（箱ひげ図・散布図＋回帰直線・対応データのスロープグラフ・分割表の棒グラフ）をグレースケール配色で自動表示します。「グラフの表示設定」からタイトル・軸ラベル・軸目盛りの最小値/最大値・**Y軸目盛りの間隔（1、0.5、0.1など任意の数値）**・データ名（群名・カテゴリ名・系列名）を編集でき、PNG／SVG形式でファイル保存できます
 - **APA形式コピー**：「t(8) = -1.90, p = .094」のような論文形式のレポート文をワンクリックでクリップボードにコピーできます
@@ -25,11 +25,13 @@
 
 - `/about` サイトについて（運営者情報）
 - `/faq` よくある質問
+- `/verification` 計算結果の検証について（検算の方法・サンプルデータ・既知の制限事項・計算に関する修正履歴）
 - `/contact` お問い合わせ（連絡先メールアドレスは`src/pages/ContactPage.tsx`の`CONTACT_EMAIL`で管理）
-- `/privacy` プライバシーポリシー（Google AdSense等のディスプレイ広告掲載を想定した文言を含む）
+- `/privacy` プライバシーポリシー（Google AdSenseの広告配信、Google Fonts・jsDelivrからの読み込みについての説明を含む）
 - `/terms` 利用規約
+- `/credits` オープンソースライセンス（利用しているソフトウェアとフォントの一覧）
 
-いずれも日本語・英語両対応で、フッターの各ページからリンクしています。
+いずれも日本語・英語両対応で、フッターからリンクしています。存在しないURLを開いた場合は「ページが見つかりません」ページ（`src/pages/NotFoundPage.tsx`）を表示します。
 
 ## SEO（検索エンジン対策）
 
@@ -39,13 +41,14 @@ SPAはそのままだと全ルートが同じHTML（同じtitle・description）
 - `src/seo/routeMeta.ts` … ページごとの title / description / canonical を日本語・英語で定義。インデックス対象ルート一覧（`INDEXABLE_ROUTES`）もここが唯一の定義元
 - `src/seo/useSeo.ts` … SPAのクライアント遷移・言語切り替え時に`<head>`のタグを追従させるフック
 - `src/entry-server.tsx` … プリレンダリング用のエントリ（`renderToString`＋`StaticRouter`）
-- `scripts/prerender.ts` … 全ルートについて `dist/<route>/index.html` を生成し、あわせて `dist/sitemap.xml` と `dist/robots.txt` を出力する
+- `scripts/prerender.ts` … 全ルートについて `dist/<route>/index.html` を生成し、あわせて `dist/404.html`・`dist/app-shell.html`・`dist/sitemap.xml`・`dist/robots.txt` を出力する
+- `public/og-image.png` … SNSなどでURLが共有されたときに表示されるサムネイル画像（1200×630ピクセル）
 
-`npm run build` を実行すると、クライアントビルド → SSRビルド → プリレンダリングの順に走り、33ページ分の静的HTML（本文レンダリング済み）が生成されます。ブラウザ側は生成済みHTMLをハイドレーションします。
+`npm run build` を実行すると、型チェック → クライアントビルド → SSRビルド → プリレンダリングの順に走り、33ページ分の静的HTML（本文レンダリング済み）が生成されます。ブラウザ側は生成済みHTMLをハイドレーション（埋め込み済みのHTMLをそのまま生かして操作できる状態にすること）します。
 
 検定を追加・削除しても `src/data/tests.ts` を直せばsitemap.xmlとプリレンダリング対象は自動的に追従するので、**sitemap.xmlを手で更新する必要はありません**。
 
-なお `/params` `/input` `/result` は計算の操作途中の画面で単独のコンテンツを持たないため、robots.txtでクロール対象から除外しています。
+なお `/params` `/input` `/result` は計算の操作途中の画面で単独のコンテンツを持たないため、robots.txtでクロール対象から除外しています。これらのURLには本文が空の `app-shell.html` を返し、ブラウザ側で描画します（`vercel.json` の `rewrites`）。存在しないURLには `404.html` がステータス404で返ります。
 
 ## 使い方（コマンド）
 
@@ -55,10 +58,12 @@ SPAはそのままだと全ルートが同じHTML（同じtitle・description）
 |---|---|
 | `npm install` | 依存ライブラリをインストールする（初回のみ） |
 | `npm run dev` | 開発サーバーを起動する。ブラウザで http://localhost:5173 を開く |
-| `npx tsc --noEmit` | TypeScriptの型エラーをチェックする |
-| `npm run build` | 本番用ファイルを `dist/` に生成する（プリレンダリングまで実行される） |
+| `npx tsc -b` | TypeScriptの型エラーをチェックする（`scripts/` も対象） |
+| `npm run lint` | コードの書き方をチェックする（oxlint） |
+| `npm run build` | 本番用ファイルを `dist/` に生成する（型チェックとプリレンダリングまで実行される） |
 | `npm run prerender` | プリレンダリングだけを再実行する（`npm run build` の後でのみ有効） |
-| `npm run verify` | 統計計算をR・数表の既知値と照合する検算を実行する |
+| `npm run verify` | 統計計算をR・SciPy・数表の既知値と照合する検算を実行する（GitHub Actionsでも自動実行） |
+| `npm run crosscheck` | 乱数で作った約9,000組のデータで、アプリの計算結果をSciPy・statsmodelsと突き合わせる（Python 3が必要。詳細は `scripts/crosscheck/README.md`） |
 
 ## 技術構成
 
@@ -66,7 +71,9 @@ SPAはそのままだと全ルートが同じHTML（同じtitle・description）
 - Tailwind CSS（配色は `tailwind.config.js` に定義）
 - React Router（画面遷移）
 - jStat（確率分布）・simple-statistics（記述統計）
-- MathJax v3（CDN読み込み、説明ページの数式表示）
+- MathJax v3（CDN読み込み・バージョン固定、説明ページの数式表示）
+- Noto Sans JP（Google Fonts）
+- Vercel（ホスティング）・Vercel Analytics（アクセス解析）・Google AdSense（広告。スクリプト設置済み）
 
 ## ディレクトリ構成
 
@@ -78,7 +85,8 @@ src/
   data/         全23検定の定義と解説（tests.ts＋英語版tests.en.ts）、
                 検定選択ガイドの質問ツリー（guideTree.ts＋英語版guideTree.en.ts）
   i18n/         言語切り替え（LocaleContext.tsx）とUI文言辞書（ui.ja.ts / ui.en.ts）
-  pages/        画面A〜F＋クレジットページ＋検定選択ガイド（TestGuide.tsx）
+  pages/        画面A〜F＋検定選択ガイド（TestGuide.tsx）＋固定ページ（About・FAQ・検証・
+                お問い合わせ・プライバシーポリシー・利用規約・クレジット・404）
   seo/          サイトURL・ページ別メタ情報・headタグ更新フック
   stats/        検定ごとの計算モジュール（検定1種につき1ファイル）、
                 APA形式フォーマッタ（apa.ts）、統計結果の英訳辞書（statsLabels.ts）
@@ -86,11 +94,15 @@ src/
   types.ts      共有型定義
 scripts/
   verify.ts     統計計算の検算スクリプト（英語ロケールの翻訳整合性チェックも含む）
-  prerender.ts  全ページの静的HTML＋sitemap.xml＋robots.txtを生成する
+  crosscheck/   乱数データでSciPy・statsmodelsと突き合わせるスクリプト（gen.ts・check.py）
+  prerender.ts  全ページの静的HTML＋404.html＋app-shell.html＋sitemap.xml＋robots.txtを生成する
 public/
   favicon.svg   ファビコン
-vercel.json     Vercelデプロイ設定（プリレンダリング済みHTMLを優先し、それ以外のパスは
-                index.htmlへフォールバックする。末尾スラッシュなしに正規化）
+  og-image.png  共有時のサムネイル画像
+tsconfig.scripts.json  scripts/ 以下を型チェックの対象にする設定
+vercel.json     Vercelデプロイ設定（末尾スラッシュなしに正規化。操作途中の画面
+                /params・/input・/result には app-shell.html を返す。
+                それ以外で該当ファイルが無いURLは 404.html がステータス404で返る）
 ```
 
 ## 免責事項
