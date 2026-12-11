@@ -2,7 +2,10 @@
  * 統計計算の検算スクリプト。実行: npm run verify（= npx tsx scripts/verify.ts）
  *
  * 期待値の出どころ:
- *  - 「SciPy」と書いた値は SciPy 1.18.1 の出力（2026年12月に再計算して小数6桁以上で記載）
+ *  - 「SciPy」と書いた値は SciPy 1.18.1 の出力（2026年12月に再計算して小数6桁以上で記載）。
+ *    同じデータを R 4.3.3 の標準関数（t.test, var.test, aov, TukeyHSD, wilcox.test, kruskal.test,
+ *    friedman.test, chisq.test, fisher.test, mcnemar.test, cor.test, shapiro.test, binom.test）でも
+ *    計算し、同じ値になることを確認済み
  *  - 「手計算」と書いた値は定義式から直接求めた値
  *  - Tukey法は数表の臨界値、および k=2 のときにt分布と一致する性質で確認
  * 許容誤差(tol)は、期待値の桁数で表せる範囲でできるだけ小さくしている
@@ -77,6 +80,11 @@ function check(name: string, actual: number, expected: number, tol: number) {
   ]);
   check('anova F', r.statValue, 7, 1e-9);
   check('anova p', r.pValue, 0.027, 1e-6);
+  // Tukey法の多重比較: R の TukeyHSD → p adj = 0.482727（1-2）, 0.024229（1-3）, 0.108867（2-3）
+  // （ステューデント化された範囲分布を数値積分で近似しているため、許容誤差は0.0005）
+  check('tukey p (群1-群2)', r.tukey![0].p, 0.482727, 0.0005);
+  check('tukey p (群1-群3)', r.tukey![1].p, 0.024229, 0.0005);
+  check('tukey p (群2-群3)', r.tukey![2].p, 0.108867, 0.0005);
 }
 
 // --- ptukey: k=2 のとき ptukey(q,2,df) = 2*P(T<=q/√2) - 1 と一致するはず
@@ -516,6 +524,7 @@ checkStr(
   'Expected count for Category 4',
 );
 checkStr('i18n: template tukey pair', translateStatsText('群1 - 群2', 'en'), 'Group 1 - Group 2');
+checkStr('i18n: 二元配置のセル名（英語表示では中黒を使わない）', translateStatsText('A1・B2', 'en'), 'A1·B2');
 checkStr(
   'i18n: template goodness warning',
   translateStatsText('期待度数が5未満のカテゴリが2個あります。χ²近似の精度が下がります。', 'en'),
