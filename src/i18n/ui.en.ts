@@ -6,6 +6,7 @@ export const UI_EN: Record<string, string> = {
   'common.calculate': 'Calculate',
   'common.restart': 'Start Over',
   'common.auto': 'Auto',
+  'common.skipToContent': 'Skip to main content',
 
   // ===== Header =====
   'header.appName': 'Significance Test',
@@ -14,11 +15,13 @@ export const UI_EN: Record<string, string> = {
   'header.guide': 'Test Wizard',
   'header.langButtonEn': 'English',
   'header.langButtonJa': '日本語',
+  // Written in the target language so screen readers announce it in that language
+  'header.langButtonAria': '日本語に切り替える (Switch to Japanese)',
   'header.navLabel': 'Main navigation',
   'footer.navLabel': 'Footer navigation',
 
   // ===== Footer =====
-  'footer.privacy': 'All calculations run entirely in your browser. No data is ever sent to a server.',
+  'footer.privacy': 'All calculations run entirely in your browser. The data you enter is never sent to a server.',
   'footer.credits': 'Open Source Licenses',
   'footer.about': 'About This Site',
   'footer.faq': 'FAQ',
@@ -26,7 +29,7 @@ export const UI_EN: Record<string, string> = {
   'footer.contact': 'Contact',
   'footer.privacyPolicy': 'Privacy Policy',
   'footer.termsOfUse': 'Terms of Use',
-  'footer.copyright': '© 2026 Significance Test',
+  'footer.copyright': '© Significance Test',
 
   // ===== Disclaimer =====
   'disclaimer.title': 'Disclaimer',
@@ -87,7 +90,7 @@ export const UI_EN: Record<string, string> = {
   'input.pasteHint':
     "💡 Paste a range copied from Excel or a spreadsheet into the first cell to fill multiple cells at once.",
   'input.colNo': 'No.',
-  'input.rowPrefix': 'Row',
+  'input.cellAria': '{{label}} {{n}}',
   'input.errorInvalidCells':
     '{{count}} cell(s) contain a non-numeric value (blank or text). Please fix the cells outlined in red.',
   'input.errorCalculation': 'An error occurred during calculation. Please check your input data.',
@@ -97,12 +100,16 @@ export const UI_EN: Record<string, string> = {
   'result.copyApa': 'Copy Result (APA Format)',
   'result.copyApaDone': 'Copied ✓',
   'result.statLabel_df': 'Degrees of Freedom',
-  'result.pValueBoth': 'p-value (two-sided)',
+  'result.pValue': 'p-value',
   'result.alphaLabel': 'Significance Level α = {{alpha}}',
   'result.significantYes_diff': 'Significant Difference',
   'result.significantNo_diff': 'No Significant Difference',
   'result.significantYes_corr': 'Significant Correlation',
   'result.significantNo_corr': 'No Significant Correlation',
+  'result.significantYes_assoc': 'Significant Association',
+  'result.significantNo_assoc': 'No Significant Association',
+  'result.significantYes_normality': 'Significant Departure from Normality',
+  'result.significantNo_normality': 'No Significant Departure from Normality',
   'result.rejectYes': 'Since p < {{alpha}}, the null hypothesis is rejected.',
   'result.rejectNo': 'Since p ≥ {{alpha}}, the null hypothesis cannot be rejected.',
   'result.anovaSource': 'Source',
@@ -170,6 +177,12 @@ export const UI_EN: Record<string, string> = {
   'guide.backQuestion': '← Back to previous question',
   'guide.restart': 'Start Over',
 
+  // ===== Unknown URL =====
+  'notFound.title': 'Page Not Found',
+  'notFound.body':
+    'The page you are looking for may have been moved or deleted, or the URL may be incorrect. Please use one of the links below.',
+  'notFound.home': 'Go to the home page (choose a test)',
+
   // ===== OSS credits =====
   'credits.title': 'Open Source Licenses',
   'credits.subtitle': 'This app is built using the following open source software and fonts.',
@@ -190,7 +203,7 @@ export const UI_EN: Record<string, string> = {
   'chart.xRange': 'X-Axis Min – Max',
   'chart.yRange': 'Y-Axis Min – Max',
   'chart.yTickStep': 'Y-Axis Tick Interval',
-  'chart.yTickStepPlaceholder': 'Auto (5 divisions)',
+  'chart.yTickStepPlaceholder': 'Auto',
   'chart.yTickStepHint': 'e.g. 1, 0.5, 0.1',
   'chart.rangeInvalidWarning':
     'The minimum is greater than or equal to the maximum, so this setting was ignored and the axis is auto-scaled instead.',
@@ -201,6 +214,11 @@ export const UI_EN: Record<string, string> = {
   'chart.yMinAria': 'Y-axis minimum',
   'chart.yMaxAria': 'Y-axis maximum',
   'chart.filenameSuffix': 'chart',
+  'chart.ariaWithTitle': '{{title}} ({{kind}})',
+  'chart.kindBox': 'Box plot',
+  'chart.kindSlope': 'Slope graph showing the change for each subject',
+  'chart.kindScatter': 'Scatter plot',
+  'chart.kindBar': 'Bar chart',
   // Chart default labels
   'chart.defaultValueAxis': 'Value',
   'chart.defaultCountAxis': 'Frequency',

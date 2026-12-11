@@ -94,11 +94,14 @@ export default function ParamsPage() {
   const [n1, setN1] = useState(initial?.[0] ?? '10');
   const [n2, setN2] = useState(initial?.[1] ?? '10');
   const [nPairs, setNPairs] = useState(initial?.[0] ?? '10');
+  // 群数の下限は検定によって違う（ルビーン検定は2群から）。データ入力画面から戻ったときに
+  // 2群の設定が3群に戻ってしまわないよう、その検定の下限以上なら前回の設定を復元する
+  const minGroupsForRestore = input?.minGroups ?? 3;
   const [groupCount, setGroupCount] = useState(
-    initial && initial.length >= 3 ? String(initial.length) : '3',
+    initial && initial.length >= minGroupsForRestore ? String(initial.length) : '3',
   );
   const [groupSizes, setGroupSizes] = useState<string[]>(
-    initial && initial.length >= 3 ? initial : ['10', '10', '10'],
+    initial && initial.length >= minGroupsForRestore ? initial : ['10', '10', '10'],
   );
   const [rows, setRows] = useState(
     params?.kind === 'matrix' ? String(params.rows) : '2',

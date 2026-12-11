@@ -6,6 +6,7 @@ export const UI_JA: Record<string, string> = {
   'common.calculate': '計算する',
   'common.restart': '最初からやり直す',
   'common.auto': '自動',
+  'common.skipToContent': '本文へ移動',
 
   // ===== ヘッダー =====
   'header.appName': '有意差検定',
@@ -14,11 +15,13 @@ export const UI_JA: Record<string, string> = {
   'header.guide': '検定選択ガイド',
   'header.langButtonEn': 'English',
   'header.langButtonJa': '日本語',
+  // 切り替え先の言語で読み上げられるよう、ラベルは切り替え先の言語で書く
+  'header.langButtonAria': 'Switch to English（表示言語を英語に切り替える）',
   'header.navLabel': 'メインナビゲーション',
   'footer.navLabel': 'フッターナビゲーション',
 
   // ===== フッター =====
-  'footer.privacy': 'すべての計算はお使いのブラウザ内で完結し、データは外部に送信されません。',
+  'footer.privacy': 'すべての計算はお使いのブラウザ内で完結し、入力データは外部に送信されません。',
   'footer.credits': 'オープンソースライセンス（クレジット表示）',
   'footer.about': 'サイトについて',
   'footer.faq': 'よくある質問',
@@ -26,7 +29,7 @@ export const UI_JA: Record<string, string> = {
   'footer.contact': 'お問い合わせ',
   'footer.privacyPolicy': 'プライバシーポリシー',
   'footer.termsOfUse': '利用規約',
-  'footer.copyright': '© 2026 有意差検定',
+  'footer.copyright': '© 有意差検定',
 
   // ===== 免責文 =====
   'disclaimer.title': '免責事項',
@@ -87,7 +90,7 @@ export const UI_JA: Record<string, string> = {
   'input.pasteHint':
     '💡 Excelやスプレッドシートでコピーした範囲を先頭のセルに貼り付けると、複数のセルへ一括入力できます。',
   'input.colNo': 'No.',
-  'input.rowPrefix': '行',
+  'input.cellAria': '{{label}} {{n}}番目',
   'input.errorInvalidCells': '数値でない入力（空欄・文字列）が{{count}}か所あります。赤枠のセルを修正してください。',
   'input.errorCalculation': '計算中にエラーが発生しました。入力データを確認してください。',
 
@@ -96,12 +99,16 @@ export const UI_JA: Record<string, string> = {
   'result.copyApa': '結果をコピー（APA形式）',
   'result.copyApaDone': 'コピーしました ✓',
   'result.statLabel_df': '自由度',
-  'result.pValueBoth': 'p値（両側）',
+  'result.pValue': 'p値',
   'result.alphaLabel': '有意水準 α = {{alpha}}',
   'result.significantYes_diff': '有意差あり',
   'result.significantNo_diff': '有意差なし',
   'result.significantYes_corr': '有意な相関あり',
   'result.significantNo_corr': '有意な相関なし',
+  'result.significantYes_assoc': '有意な関連あり',
+  'result.significantNo_assoc': '有意な関連なし',
+  'result.significantYes_normality': '正規分布から有意にずれている',
+  'result.significantNo_normality': '正規分布からの有意なずれなし',
   'result.rejectYes': 'p < {{alpha}} のため帰無仮説を棄却します。',
   'result.rejectNo': 'p ≥ {{alpha}} のため帰無仮説を棄却できません。',
   'result.anovaSource': '変動要因',
@@ -169,6 +176,12 @@ export const UI_JA: Record<string, string> = {
   'guide.backQuestion': '← 一つ前の質問に戻る',
   'guide.restart': '最初からやり直す',
 
+  // ===== 存在しないURL =====
+  'notFound.title': 'ページが見つかりません',
+  'notFound.body':
+    'お探しのページは移動または削除されたか、URLが間違っている可能性があります。下のリンクからお進みください。',
+  'notFound.home': 'トップページ（検定を選ぶ）へ',
+
   // ===== OSSクレジット =====
   'credits.title': 'オープンソースライセンス',
   'credits.subtitle': '本アプリは以下のオープンソースソフトウェア・フォントを利用して作られています。',
@@ -189,7 +202,7 @@ export const UI_JA: Record<string, string> = {
   'chart.xRange': 'X軸 最小値〜最大値',
   'chart.yRange': 'Y軸 最小値〜最大値',
   'chart.yTickStep': 'Y軸目盛りの間隔',
-  'chart.yTickStepPlaceholder': '自動（5等分）',
+  'chart.yTickStepPlaceholder': '自動',
   'chart.yTickStepHint': '例：1、0.5、0.1など',
   'chart.rangeInvalidWarning':
     '最小値が最大値以上になっているため、この指定は無視され、自動範囲で表示しています。',
@@ -200,6 +213,11 @@ export const UI_JA: Record<string, string> = {
   'chart.yMinAria': 'Y軸の最小値',
   'chart.yMaxAria': 'Y軸の最大値',
   'chart.filenameSuffix': 'グラフ',
+  'chart.ariaWithTitle': '{{title}}（{{kind}}）',
+  'chart.kindBox': '箱ひげ図',
+  'chart.kindSlope': '対象ごとの変化を示すスロープグラフ',
+  'chart.kindScatter': '散布図',
+  'chart.kindBar': '棒グラフ',
   // グラフ既定ラベル
   'chart.defaultValueAxis': '値',
   'chart.defaultCountAxis': '度数',

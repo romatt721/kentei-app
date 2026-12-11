@@ -120,7 +120,7 @@ export default function TestGuide() {
           type="button"
           onClick={handleBack}
           disabled={history.length === 1 && !resultId}
-          className={`font-bold ${
+          className={`py-1 font-bold ${
             history.length === 1 && !resultId
               ? 'cursor-not-allowed text-border'
               : 'text-textSub hover:text-textMain'
@@ -128,7 +128,7 @@ export default function TestGuide() {
         >
           {t('guide.backQuestion')}
         </button>
-        <button type="button" onClick={handleRestart} className="font-bold text-textSub hover:text-textMain">
+        <button type="button" onClick={handleRestart} className="py-1 font-bold text-textSub hover:text-textMain">
           {t('guide.restart')}
         </button>
       </div>

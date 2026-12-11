@@ -1,7 +1,14 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import { mean } from 'simple-statistics';
 import { CHART_GRID, CHART_LINE_EMPHASIS, CHART_TEXT_MAIN, CHART_TEXT_SUB } from './palette';
-import { computeTicks, formatTick } from './ticks';
+import {
+  applyRangeOverride,
+  autoValueRange,
+  computeTicks,
+  formatTick,
+  resolveTickStep,
+  yAxisLeftMargin,
+} from './ticks';
 
 interface ScatterPlotProps {
   x: number[];
@@ -13,8 +20,10 @@ interface ScatterPlotProps {
   xMax?: number;
   yMin?: number;
   yMax?: number;
-  /** y軸目盛りの刻み幅（未指定なら範囲を5等分する） */
+  /** y軸目盛りの刻み幅（未指定なら自動で「きりのよい」間隔にする） */
   yTickStep?: number;
+  /** 読み上げソフト向けのグラフの説明（未指定ならタイトルを使う） */
+  ariaLabel?: string;
 }
 
 /** 散布点の塗り・線の色（回帰直線との区別のため点はやや明るいグレーにする） */
@@ -53,34 +62,31 @@ const ScatterPlot = forwardRef<SVGSVGElement, ScatterPlotProps>(function Scatter
     yMin: yMinOverride,
     yMax: yMaxOverride,
     yTickStep,
+    ariaLabel,
   },
   ref,
 ) {
-  const plotW = WIDTH - MARGIN.left - MARGIN.right;
-  const plotH = HEIGHT - MARGIN.top - MARGIN.bottom;
+  const clipId = useId();
   if (x.length === 0) return null;
 
   const xMin0 = Math.min(...x);
   const xMax0 = Math.max(...x);
-  const yMin0 = Math.min(...y);
-  const yMax0 = Math.max(...y);
-  const xPad = (xMax0 - xMin0) * 0.1 || 1;
-  const yPad = (yMax0 - yMin0) * 0.1 || 1;
-  let xMin = xMin0 - xPad;
-  let xMax = xMax0 + xPad;
-  let yMin = yMin0 - yPad;
-  let yMax = yMax0 + yPad;
-  if (xMinOverride !== undefined) xMin = xMinOverride;
-  if (xMaxOverride !== undefined) xMax = xMaxOverride;
-  if (yMinOverride !== undefined) yMin = yMinOverride;
-  if (yMaxOverride !== undefined) yMax = yMaxOverride;
+  const { min: xMin, max: xMax } = applyRangeOverride(autoValueRange(x), xMinOverride, xMaxOverride);
+  const { min: yMin, max: yMax } = applyRangeOverride(autoValueRange(y), yMinOverride, yMaxOverride);
 
+  const xTickStep = resolveTickStep(xMin, xMax);
+  const xTicks = computeTicks(xMin, xMax, xTickStep);
+  const yTickStepResolved = resolveTickStep(yMin, yMax, yTickStep);
+  const yTicks = computeTicks(yMin, yMax, yTickStepResolved);
+  const yTickLabels = yTicks.map((v) => formatTick(v, yTickStepResolved));
+
+  const marginLeft = yAxisLeftMargin(yTickLabels, !!yLabel, MARGIN.left);
+  const plotW = WIDTH - marginLeft - MARGIN.right;
+  const plotH = HEIGHT - MARGIN.top - MARGIN.bottom;
   const xScale = (v: number) => ((v - xMin) / (xMax - xMin)) * plotW;
   const yScale = (v: number) => plotH - ((v - yMin) / (yMax - yMin)) * plotH;
 
   const line = leastSquares(x, y);
-  const xTicks = computeTicks(xMin, xMax);
-  const yTicks = computeTicks(yMin, yMax, yTickStep);
   const titleOffset = title ? TITLE_H : 0;
   const svgHeight = HEIGHT + titleOffset;
 
@@ -90,7 +96,7 @@ const ScatterPlot = forwardRef<SVGSVGElement, ScatterPlotProps>(function Scatter
         ref={ref}
         viewBox={`0 0 ${WIDTH} ${svgHeight}`}
         role="img"
-        aria-label={title ? `${title}（散布図）` : `${xLabel}と${yLabel}の散布図`}
+        aria-label={ariaLabel ?? title}
         className="mx-auto min-w-[480px]"
       >
         {title && (
@@ -98,12 +104,18 @@ const ScatterPlot = forwardRef<SVGSVGElement, ScatterPlotProps>(function Scatter
             {title}
           </text>
         )}
-        <g transform={`translate(${MARGIN.left},${MARGIN.top + titleOffset})`}>
-          {yTicks.map((v) => (
+        <defs>
+          {/* 表示範囲を手動で狭めたとき、範囲外のデータがタイトルや軸ラベルに重ならないよう切り取る */}
+          <clipPath id={clipId}>
+            <rect x={-6} y={-6} width={plotW + 12} height={plotH + 12} />
+          </clipPath>
+        </defs>
+        <g transform={`translate(${marginLeft},${MARGIN.top + titleOffset})`}>
+          {yTicks.map((v, ti) => (
             <g key={`y${v}`}>
               <line x1={0} x2={plotW} y1={yScale(v)} y2={yScale(v)} stroke={CHART_GRID} strokeWidth={1} />
               <text x={-8} y={yScale(v)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill={CHART_TEXT_SUB}>
-                {formatTick(v, yTickStep)}
+                {yTickLabels[ti]}
               </text>
             </g>
           ))}
@@ -116,10 +128,11 @@ const ScatterPlot = forwardRef<SVGSVGElement, ScatterPlotProps>(function Scatter
               fontSize={11}
               fill={CHART_TEXT_SUB}
             >
-              {v.toFixed(1)}
+              {formatTick(v, xTickStep)}
             </text>
           ))}
 
+          <g clipPath={`url(#${clipId})`}>
           {line && (
             <line
               x1={xScale(xMin0)}
@@ -146,6 +159,7 @@ const ScatterPlot = forwardRef<SVGSVGElement, ScatterPlotProps>(function Scatter
               <title>{`(${xv}, ${y[i]})`}</title>
             </circle>
           ))}
+          </g>
 
           <line x1={0} x2={0} y1={0} y2={plotH} stroke={CHART_GRID} strokeWidth={1} />
           <line x1={0} x2={plotW} y1={plotH} y2={plotH} stroke={CHART_GRID} strokeWidth={1} />
@@ -162,7 +176,7 @@ const ScatterPlot = forwardRef<SVGSVGElement, ScatterPlotProps>(function Scatter
           </text>
           <text
             x={-plotH / 2}
-            y={-40}
+            y={-(marginLeft - 16)}
             textAnchor="middle"
             fontSize={12}
             fontWeight="bold"

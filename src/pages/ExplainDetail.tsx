@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Disclaimer from '../components/Disclaimer';
 import { useApp } from '../context/AppContext';
 import { getTestById, tests } from '../data/tests';
 import { getLocalizedTest } from '../data/tests.en';
 import { useLocale } from '../i18n/LocaleContext';
+import NotFoundPage from './NotFoundPage';
 
 function SectionHeading({ children }: { children: string }) {
   return (
@@ -47,7 +48,8 @@ export default function ExplainDetail() {
     };
   }, [testId, locale]);
 
-  if (!def) return <Navigate to="/explain" replace />;
+  // 存在しない検定IDは「ページが見つかりません」を表示する（サーバーも404を返す）
+  if (!def) return <NotFoundPage />;
 
   const localized = getLocalizedTest(def, locale);
   const ex = localized.explanation;
@@ -61,7 +63,7 @@ export default function ExplainDetail() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <p className="mb-4 text-sm">
-        <Link to="/explain" className="text-primary hover:underline">
+        <Link to="/explain" className="inline-block py-1 text-primary hover:underline">
           {t('explainDetail.backLink')}
         </Link>
       </p>

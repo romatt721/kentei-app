@@ -1,7 +1,15 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import { max, min, quantile } from 'simple-statistics';
 import { CHART_GRID, CHART_LINE_EMPHASIS, CHART_TEXT_MAIN, CHART_TEXT_SUB, colorFor } from './palette';
-import { computeTicks, formatTick } from './ticks';
+import {
+  applyRangeOverride,
+  autoValueRange,
+  computeTicks,
+  estimateTextWidth,
+  formatTick,
+  resolveTickStep,
+  yAxisLeftMargin,
+} from './ticks';
 
 interface BoxPlotProps {
   groups: { label: string; values: number[] }[];
@@ -14,8 +22,10 @@ interface BoxPlotProps {
   /** y軸の最小値・最大値（未指定なら自動計算） */
   yMin?: number;
   yMax?: number;
-  /** y軸目盛りの刻み幅（未指定なら範囲を5等分する） */
+  /** y軸目盛りの刻み幅（未指定なら自動で「きりのよい」間隔にする） */
   yTickStep?: number;
+  /** 読み上げソフト向けのグラフの説明（未指定ならタイトルを使う） */
+  ariaLabel?: string;
 }
 
 const WIDTH = 640;
@@ -25,33 +35,36 @@ const MARGIN = { top: 20, right: 20, bottom: 44, left: 64 };
 
 /** 群ごとの分布を箱ひげ図＋個々の点（ジッター）で表示する */
 const BoxPlot = forwardRef<SVGSVGElement, BoxPlotProps>(function BoxPlot(
-  { groups, referenceLine, title, yAxisLabel, yMin: yMinOverride, yMax: yMaxOverride, yTickStep },
+  { groups, referenceLine, title, yAxisLabel, yMin: yMinOverride, yMax: yMaxOverride, yTickStep, ariaLabel },
   ref,
 ) {
-  const plotW = WIDTH - MARGIN.left - MARGIN.right;
-  const plotH = HEIGHT - MARGIN.top - MARGIN.bottom;
+  const clipId = useId();
   const allValues = groups.flatMap((g) => g.values);
   if (allValues.length === 0) return null;
 
-  let yMin = min(allValues);
-  let yMax = max(allValues);
-  if (referenceLine) {
-    yMin = Math.min(yMin, referenceLine.value);
-    yMax = Math.max(yMax, referenceLine.value);
-  }
-  const pad = (yMax - yMin) * 0.1 || 1;
-  yMin -= pad;
-  yMax += pad;
-  if (yMinOverride !== undefined) yMin = yMinOverride;
-  if (yMaxOverride !== undefined) yMax = yMaxOverride;
+  const auto = autoValueRange(referenceLine ? [...allValues, referenceLine.value] : allValues);
+  const { min: yMin, max: yMax } = applyRangeOverride(auto, yMinOverride, yMaxOverride);
+  const tickStep = resolveTickStep(yMin, yMax, yTickStep);
+  const tickValues = computeTicks(yMin, yMax, tickStep);
+  const tickLabels = tickValues.map((v) => formatTick(v, tickStep));
 
+  const marginLeft = yAxisLeftMargin(tickLabels, !!yAxisLabel, MARGIN.left);
+  const plotW = WIDTH - marginLeft - MARGIN.right;
+  const plotH = HEIGHT - MARGIN.top - MARGIN.bottom;
   const yScale = (v: number) => plotH - ((v - yMin) / (yMax - yMin)) * plotH;
   const bandWidth = plotW / groups.length;
   const boxWidth = Math.min(56, bandWidth * 0.5);
 
-  const tickValues = computeTicks(yMin, yMax, yTickStep);
+  // 群が多くて横軸のラベルどうしが重なる場合は、ラベルを斜めにして「n=」も同じ行にまとめる
+  const longestLabel = Math.max(0, ...groups.map((g) => estimateTextWidth(g.label, 12)));
+  const rotateLabels = longestLabel + 8 > bandWidth;
+  const rotatedLabels = groups.map((g) => `${g.label} (n=${g.values.length})`);
+  const extraBottom = rotateLabels
+    ? Math.ceil(Math.max(0, ...rotatedLabels.map((s) => estimateTextWidth(s, 11))) * 0.72)
+    : 0;
+
   const titleOffset = title ? TITLE_H : 0;
-  const svgHeight = HEIGHT + titleOffset;
+  const svgHeight = HEIGHT + titleOffset + extraBottom;
 
   return (
     <div className="overflow-x-auto">
@@ -59,7 +72,7 @@ const BoxPlot = forwardRef<SVGSVGElement, BoxPlotProps>(function BoxPlot(
         ref={ref}
         viewBox={`0 0 ${WIDTH} ${svgHeight}`}
         role="img"
-        aria-label={title ? `${title}（箱ひげ図）` : '群ごとのデータ分布を示す箱ひげ図'}
+        aria-label={ariaLabel ?? title}
         className="mx-auto min-w-[480px]"
       >
         {title && (
@@ -67,9 +80,15 @@ const BoxPlot = forwardRef<SVGSVGElement, BoxPlotProps>(function BoxPlot(
             {title}
           </text>
         )}
-        <g transform={`translate(${MARGIN.left},${MARGIN.top + titleOffset})`}>
+        <defs>
+          {/* 表示範囲を手動で狭めたとき、範囲外のデータがタイトルや軸ラベルに重ならないよう切り取る */}
+          <clipPath id={clipId}>
+            <rect x={-6} y={-6} width={plotW + 12} height={plotH + 12} />
+          </clipPath>
+        </defs>
+        <g transform={`translate(${marginLeft},${MARGIN.top + titleOffset})`}>
           {/* y軸グリッド線・目盛りラベル */}
-          {tickValues.map((v) => (
+          {tickValues.map((v, ti) => (
             <g key={v}>
               <line
                 x1={0}
@@ -87,14 +106,14 @@ const BoxPlot = forwardRef<SVGSVGElement, BoxPlotProps>(function BoxPlot(
                 fontSize={11}
                 fill={CHART_TEXT_SUB}
               >
-                {formatTick(v, yTickStep)}
+                {tickLabels[ti]}
               </text>
             </g>
           ))}
 
           {/* 基準値の水平線 */}
           {referenceLine && (
-            <g>
+            <g clipPath={`url(#${clipId})`}>
               <line
                 x1={0}
                 x2={plotW}
@@ -133,6 +152,7 @@ const BoxPlot = forwardRef<SVGSVGElement, BoxPlotProps>(function BoxPlot(
             };
             return (
               <g key={i}>
+                <g clipPath={`url(#${clipId})`}>
                 {/* ひげ */}
                 <line
                   x1={cx}
@@ -186,26 +206,42 @@ const BoxPlot = forwardRef<SVGSVGElement, BoxPlotProps>(function BoxPlot(
                       <title>{`${g.label}: ${v}`}</title>
                     </circle>
                   ))}
+                </g>
                 {/* x軸ラベル */}
-                <text
-                  x={cx}
-                  y={plotH + 20}
-                  textAnchor="middle"
-                  fontSize={12}
-                  fontWeight="bold"
-                  fill={CHART_TEXT_MAIN}
-                >
-                  {g.label}
-                </text>
-                <text
-                  x={cx}
-                  y={plotH + 36}
-                  textAnchor="middle"
-                  fontSize={10}
-                  fill={CHART_TEXT_SUB}
-                >
-                  n={g.values.length}
-                </text>
+                {rotateLabels ? (
+                  <text
+                    x={cx}
+                    y={plotH + 14}
+                    textAnchor="end"
+                    fontSize={11}
+                    fill={CHART_TEXT_MAIN}
+                    transform={`rotate(-45 ${cx} ${plotH + 14})`}
+                  >
+                    {rotatedLabels[i]}
+                  </text>
+                ) : (
+                  <>
+                    <text
+                      x={cx}
+                      y={plotH + 20}
+                      textAnchor="middle"
+                      fontSize={12}
+                      fontWeight="bold"
+                      fill={CHART_TEXT_MAIN}
+                    >
+                      {g.label}
+                    </text>
+                    <text
+                      x={cx}
+                      y={plotH + 36}
+                      textAnchor="middle"
+                      fontSize={10}
+                      fill={CHART_TEXT_SUB}
+                    >
+                      n={g.values.length}
+                    </text>
+                  </>
+                )}
               </g>
             );
           })}
@@ -224,7 +260,7 @@ const BoxPlot = forwardRef<SVGSVGElement, BoxPlotProps>(function BoxPlot(
           {yAxisLabel && (
             <text
               x={-plotH / 2}
-              y={-48}
+              y={-(marginLeft - 16)}
               textAnchor="middle"
               fontSize={12}
               fontWeight="bold"

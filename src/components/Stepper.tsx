@@ -26,8 +26,8 @@ export default function Stepper({ current }: { current: number }) {
                   isActive
                     ? 'bg-primary text-white'
                     : isDone
-                      ? 'bg-primary/20 text-primary'
-                      : 'bg-border text-textSub'
+                      ? 'bg-primary/20 text-blue-800'
+                      : 'bg-border text-slate-600'
                 }`}
                 aria-current={isActive ? 'step' : undefined}
               >

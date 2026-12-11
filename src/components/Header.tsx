@@ -6,7 +6,8 @@ export default function Header() {
 
   return (
     <header className="border-b border-border bg-card">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+      {/* スマートフォンではサイト名とメニューを2段に分ける（1段だと収まらず不揃いに折り返すため） */}
+      <div className="mx-auto flex max-w-5xl flex-col items-center gap-2 px-4 py-3 sm:flex-row sm:justify-between">
         <Link to="/" className="flex items-center gap-2">
           <span
             className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-bold text-white"
@@ -16,11 +17,14 @@ export default function Header() {
           </span>
           <span className="text-lg font-bold text-textMain">{t('header.appName')}</span>
         </Link>
-        <nav className="flex items-center gap-4 text-sm" aria-label={t('header.navLabel')}>
+        <nav
+          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 whitespace-nowrap text-sm"
+          aria-label={t('header.navLabel')}
+        >
           <NavLink
             to="/"
             className={({ isActive }) =>
-              isActive ? 'font-bold text-primary' : 'text-textSub hover:text-primary'
+              `py-1 ${isActive ? 'font-bold text-primary' : 'text-textSub hover:text-primary'}`
             }
           >
             {t('header.selectTest')}
@@ -28,7 +32,7 @@ export default function Header() {
           <NavLink
             to="/explain"
             className={({ isActive }) =>
-              isActive ? 'font-bold text-primary' : 'text-textSub hover:text-primary'
+              `py-1 ${isActive ? 'font-bold text-primary' : 'text-textSub hover:text-primary'}`
             }
           >
             {t('header.explainList')}
@@ -36,7 +40,7 @@ export default function Header() {
           <NavLink
             to="/guide"
             className={({ isActive }) =>
-              isActive ? 'font-bold text-primary' : 'text-textSub hover:text-primary'
+              `py-1 ${isActive ? 'font-bold text-primary' : 'text-textSub hover:text-primary'}`
             }
           >
             {t('header.guide')}

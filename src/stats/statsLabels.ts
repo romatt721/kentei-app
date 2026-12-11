@@ -244,6 +244,8 @@ const PATTERNS: { re: RegExp; replace: (m: RegExpMatchArray) => string }[] = [
   { re: /^群(\d+) - 群(\d+)$/, replace: (m) => `Group ${m[1]} - Group ${m[2]}` },
   { re: /^群(\d+)$/, replace: (m) => `Group ${m[1]}` },
   { re: /^条件(\d+)$/, replace: (m) => `Condition ${m[1]}` },
+  // 二元配置分散分析のセル名。日本語の中黒（・）を英字用の中点（·）に置き換える
+  { re: /^A(\d+)・B(\d+)$/, replace: (m) => `A${m[1]}·B${m[2]}` },
   {
     re: /^期待度数が5未満のセルが(\d+)個あります。χ²近似の精度が下がるため、2×2の場合はフィッシャーの正確確率検定の使用を検討してください。$/,
     replace: (m) =>

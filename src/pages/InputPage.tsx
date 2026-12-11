@@ -95,6 +95,14 @@ export default function InputPage() {
     setLocalGrid((prev) =>
       prev.map((col, gi) => (gi === g ? col.map((c, ii) => (ii === i ? v : c)) : col)),
     );
+    // 修正中のセルは赤枠を外す（直したのに赤いままだと、まだ誤りがあるように見えるため）
+    setInvalidCells((prev) => {
+      const key = `${g}-${i}`;
+      if (!prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
   };
 
   /**
@@ -128,6 +136,7 @@ export default function InputPage() {
       return next;
     });
     setErrorMsg(null);
+    setInvalidCells(new Set());
   };
 
   const handleCalculate = () => {
@@ -210,7 +219,8 @@ export default function InputPage() {
                       <td key={j}>
                         <input
                           type="text"
-                          inputMode="numeric"
+                          // 度数は整数だが、適合度検定の「期待比率」の列は小数を入力できる
+                          inputMode={def.input?.kind === 'goodness' && j === 1 ? 'decimal' : 'numeric'}
                           aria-label={`${getRowLabel(def, i, locale)} ${columnLabels[j]}`}
                           value={localGrid[i]?.[j] ?? ''}
                           onChange={(e) => updateCell(i, j, e.target.value)}
@@ -226,11 +236,7 @@ export default function InputPage() {
                           <input
                             type="text"
                             inputMode="decimal"
-                            aria-label={
-                              locale === 'ja'
-                                ? `${columnLabels[g]} ${i + 1}番目`
-                                : `${columnLabels[g]} ${i + 1}`
-                            }
+                            aria-label={t('input.cellAria', { label: columnLabels[g], n: i + 1 })}
                             value={localGrid[g]?.[i] ?? ''}
                             onChange={(e) => updateCell(g, i, e.target.value)}
                             onPaste={(e) => handlePaste(g, i, e)}

@@ -44,8 +44,8 @@ export function getColumnLabels(def: TestDef, params: ParamsState, locale: Local
     const labels: string[] = [];
     for (let i = 0; i < params.a; i++) {
       for (let j = 0; j < params.b; j++) {
-        // 「A1・B1」表記は言語に依存しないためそのまま使う
-        labels.push(`A${i + 1}・B${j + 1}`);
+        // 英語表示では日本語の中黒（・）ではなく英字用の中点（·）を使う
+        labels.push(isEn ? `A${i + 1}·B${j + 1}` : `A${i + 1}・B${j + 1}`);
       }
     }
     return labels;

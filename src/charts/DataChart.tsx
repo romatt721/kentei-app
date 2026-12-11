@@ -9,6 +9,7 @@ import GroupedBar from './GroupedBar';
 import PairedSlope from './PairedSlope';
 import ScatterPlot from './ScatterPlot';
 import { downloadSvgAsPngFile, downloadSvgAsSvgFile } from './svgDownload';
+import { applyRangeOverride, autoCountRange, autoValueRange } from './ticks';
 
 type ChartKind =
   | 'box' // 群ごとの分布（箱ひげ図）
@@ -166,15 +167,6 @@ export default function DataChart({ def, params, rawData, columnLabels, locale, 
   const yTickStepRaw = parseOptionalNumber(yTickStepStr);
   const yTickStep = yTickStepRaw !== undefined && yTickStepRaw > 0 ? yTickStepRaw : undefined;
 
-  // 最小値が最大値以上の場合は不正な指定として無視し、自動範囲にフォールバックする
-  // （軸が反転して表示されたり、スケール計算がゼロ除算でNaN/Infinityになったりするのを防ぐ）
-  const yRangeInvalid = yMinRaw !== undefined && yMaxRaw !== undefined && yMinRaw >= yMaxRaw;
-  const xRangeInvalid = xMinRaw !== undefined && xMaxRaw !== undefined && xMinRaw >= xMaxRaw;
-  const yMin = yRangeInvalid ? undefined : yMinRaw;
-  const yMax = yRangeInvalid ? undefined : yMaxRaw;
-  const xMin = xRangeInvalid ? undefined : xMinRaw;
-  const xMax = xRangeInvalid ? undefined : xMaxRaw;
-
   // 実データの範囲を計算し、指定した表示範囲がデータの一部を切り捨てていないか確認する
   // （警告なしにバー・箱ひげ・点が消えたり、グラフが実データより狭く見えたりするのを防ぐ）
   let yDataExtent: [number, number] | undefined;
@@ -201,6 +193,26 @@ export default function DataChart({ def, params, rawData, columnLabels, locale, 
   }
   const xDataExtent = kind === 'scatter' ? computeDataExtent(rawData[0] ?? []) : undefined;
 
+  // 指定された表示範囲が不正（最小値 ≧ 最大値）な場合は無視し、自動範囲にフォールバックする。
+  // 片方だけ指定した場合も、もう片方の自動値と比べて判定する（例：データが1〜5なのに最小値だけ
+  // 100を指定すると、軸が上下反転してしまう）。自動範囲の決め方は各グラフと同じ関数を使う。
+  const mu0ForRange = kind === 'boxWithMu0' && params.kind === 'groups' ? params.mu0 : undefined;
+  const yAutoValues =
+    yDataExtent === undefined
+      ? []
+      : mu0ForRange !== undefined
+        ? [...yDataExtent, mu0ForRange]
+        : [...yDataExtent];
+  const yAuto = isCategoryAxis ? autoCountRange(yAutoValues) : autoValueRange(yAutoValues);
+  const yRangeInvalid = applyRangeOverride(yAuto, yMinRaw, yMaxRaw).invalid;
+  const xRangeInvalid =
+    xDataExtent !== undefined &&
+    applyRangeOverride(autoValueRange([...xDataExtent]), xMinRaw, xMaxRaw).invalid;
+  const yMin = yRangeInvalid ? undefined : yMinRaw;
+  const yMax = yRangeInvalid ? undefined : yMaxRaw;
+  const xMin = xRangeInvalid ? undefined : xMinRaw;
+  const xMax = xRangeInvalid ? undefined : xMaxRaw;
+
   const yTruncated =
     !yRangeInvalid &&
     yDataExtent !== undefined &&
@@ -226,6 +238,18 @@ export default function DataChart({ def, params, rawData, columnLabels, locale, 
     }
   };
 
+  // 読み上げソフト向けの説明（「タイトル（グラフの種類）」。タイトルが空なら種類だけ）
+  const kindName = t(
+    kind === 'scatter'
+      ? 'chart.kindScatter'
+      : kind === 'pairedSlope'
+        ? 'chart.kindSlope'
+        : isCategoryAxis
+          ? 'chart.kindBar'
+          : 'chart.kindBox',
+  );
+  const ariaLabel = title ? t('chart.ariaWithTitle', { title, kind: kindName }) : kindName;
+
   let chart: ReactNode = null;
   switch (kind) {
     case 'box':
@@ -244,6 +268,7 @@ export default function DataChart({ def, params, rawData, columnLabels, locale, 
           yMin={yMin}
           yMax={yMax}
           yTickStep={yTickStep}
+          ariaLabel={ariaLabel}
         />
       );
       break;
@@ -261,6 +286,7 @@ export default function DataChart({ def, params, rawData, columnLabels, locale, 
           yMin={yMin}
           yMax={yMax}
           yTickStep={yTickStep}
+          ariaLabel={ariaLabel}
         />
       );
       break;
@@ -278,6 +304,7 @@ export default function DataChart({ def, params, rawData, columnLabels, locale, 
           yMin={yMin}
           yMax={yMax}
           yTickStep={yTickStep}
+          ariaLabel={ariaLabel}
         />
       );
       break;
@@ -296,6 +323,7 @@ export default function DataChart({ def, params, rawData, columnLabels, locale, 
           yMin={yMin}
           yMax={yMax}
           yTickStep={yTickStep}
+          ariaLabel={ariaLabel}
         />
       );
       break;
@@ -319,6 +347,7 @@ export default function DataChart({ def, params, rawData, columnLabels, locale, 
           yMin={yMin}
           yMax={yMax}
           yTickStep={yTickStep}
+          ariaLabel={ariaLabel}
         />
       );
       break;
@@ -335,6 +364,7 @@ export default function DataChart({ def, params, rawData, columnLabels, locale, 
           yMin={yMin}
           yMax={yMax}
           yTickStep={yTickStep}
+          ariaLabel={ariaLabel}
         />
       );
       break;

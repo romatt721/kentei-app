@@ -84,6 +84,10 @@ export function LocaleProvider({
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 
+// Provider と同じファイルにフック（use〜）を置いているため、開発サーバーの「高速リフレッシュ」
+// （保存した変更を画面に即時反映する機能）がこのファイルでは全体の再読み込みになる。
+// 動作には影響がなく、分割すると読みにくくなるので、この警告は意図的に無効にしている。
+// oxlint-disable-next-line react/only-export-components
 export function useLocale(): LocaleContextValue {
   const ctx = useContext(LocaleContext);
   if (!ctx) {
