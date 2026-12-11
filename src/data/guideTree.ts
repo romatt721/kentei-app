@@ -2,7 +2,7 @@
  * 検定選択ガイド（ウィザード）の質問ツリー。
  * 各ノードは質問と選択肢を持ち、選択肢の next は次の質問ノードのid、
  * または `RESULT:<testId>` で終端（おすすめの検定）を表す。
- * 全23検定がちょうど1つ以上の経路から到達できるように設計している。
+ * 全23検定に少なくとも1つの経路から到達できるように設計している（scripts/verify.ts で検査）。
  */
 export interface GuideOption {
   label: string;
@@ -23,7 +23,7 @@ export const GUIDE_NODES: Record<string, GuideNode> = {
     question: '何を調べたいですか？',
     options: [
       { label: '複数グループの平均・中央値などの代表値を比較したい', next: 'compareGoal' },
-      { label: '1つのグループの平均を基準値と比較したい', next: 'RESULT:t-test-one-sample' },
+      { label: '1つのグループの平均を基準値と比較したい（正規分布に近いデータ）', next: 'RESULT:t-test-one-sample' },
       { label: '2つの変数の関連・相関を調べたい', next: 'corrGoal' },
       { label: 'カテゴリデータ（度数・比率）を分析したい', next: 'categoricalGoal' },
       { label: 'データが正規分布に従うか確認したい', next: 'RESULT:shapiro-wilk' },
@@ -36,7 +36,10 @@ export const GUIDE_NODES: Record<string, GuideNode> = {
     question: '調べたい要因（グループ分けの軸）はいくつですか？',
     options: [
       { label: '1つ（例：投薬の有無）', next: 'factorCountOne' },
-      { label: '2つ（例：投薬の有無 × 性別）', next: 'RESULT:two-way-anova' },
+      {
+        label: '2つ（例：投薬の有無 × 性別。組み合わせごとに別々の対象を同じ数ずつ測定した、正規分布に近いデータ）',
+        next: 'RESULT:two-way-anova',
+      },
     ],
   },
 
@@ -60,14 +63,18 @@ export const GUIDE_NODES: Record<string, GuideNode> = {
 
   pairedDataType: {
     id: 'pairedDataType',
-    question: '差の大きさに意味があり、データは正規分布に近いですか？',
+    question: 'データの種類と、ペアごとの差（条件A − 条件B）の分布はどれに近いですか？',
     options: [
-      { label: 'はい（間隔・比率尺度で正規分布に近い）', next: 'RESULT:t-test-paired' },
+      { label: '数値データで、ペアの差が正規分布に近い', next: 'RESULT:t-test-paired' },
       {
-        label: 'いいえ（順序尺度・非正規だが、差の大きさに意味はある）',
+        label: '数値データだが、ペアの差が正規分布から外れている（外れ値がある）。差の大小は比較できる',
         next: 'RESULT:wilcoxon-signed-rank',
       },
-      { label: '増えた／減ったという方向だけに関心がある', next: 'RESULT:sign-test' },
+      {
+        label: '増えた／減ったという向きしか分からない、または向きだけに関心がある',
+        next: 'RESULT:sign-test',
+      },
+      { label: '成功／失敗などの2値データ', next: 'RESULT:mcnemar-test' },
     ],
   },
 
@@ -77,7 +84,7 @@ export const GUIDE_NODES: Record<string, GuideNode> = {
     options: [
       { label: 'はい（正規分布に近く、分散も等しい）', next: 'RESULT:t-test-independent' },
       {
-        label: '正規分布には近いが、分散は異なるかもしれない',
+        label: '正規分布には近いが、分散が等しいとは言えない（または分からない）',
         next: 'RESULT:welch-t-test',
       },
       { label: '正規性が怪しい、または順序尺度のデータ', next: 'RESULT:mann-whitney-u' },
@@ -114,10 +121,10 @@ export const GUIDE_NODES: Record<string, GuideNode> = {
 
   varianceGoal: {
     id: 'varianceGoal',
-    question: '比較するグループはいくつですか？',
+    question: '比較するグループの数と、データの分布は？',
     options: [
-      { label: '2つ', next: 'RESULT:f-test-variance' },
-      { label: '3つ以上', next: 'RESULT:levene-test' },
+      { label: '2グループで、どちらも正規分布に近い', next: 'RESULT:f-test-variance' },
+      { label: '3グループ以上、または正規分布に近いか分からない', next: 'RESULT:levene-test' },
     ],
   },
 
@@ -135,10 +142,10 @@ export const GUIDE_NODES: Record<string, GuideNode> = {
 
   corrNonParam: {
     id: 'corrNonParam',
-    question: 'サンプル数が少ない（目安10未満）、または同じ値（同順位）が多いですか？',
+    question: '同じ値（同順位）が多いデータですか？（例：5段階評価どうしの関連）',
     options: [
-      { label: 'はい', next: 'RESULT:kendall-tau' },
-      { label: 'いいえ', next: 'RESULT:spearman-correlation' },
+      { label: 'はい（同順位が多い）', next: 'RESULT:kendall-tau' },
+      { label: 'いいえ（同順位は少ない）', next: 'RESULT:spearman-correlation' },
     ],
   },
 
@@ -157,6 +164,10 @@ export const GUIDE_NODES: Record<string, GuideNode> = {
       {
         label: '同じ対象の「前後」など、対応のある2×2カテゴリの変化を調べたい',
         next: 'RESULT:mcnemar-test',
+      },
+      {
+        label: '同じ対象を3つ以上の条件で調べた2値データ（成功／失敗など）の割合を比べたい',
+        next: 'RESULT:cochran-q',
       },
       {
         label: '観測された度数が理論上の比率どおりかを調べたい',

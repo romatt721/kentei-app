@@ -14,14 +14,15 @@ export default function TestGuide() {
   const { locale, t } = useLocale();
   // 履歴（訪問した質問ノードidのスタック）。最後の要素が現在の質問
   const [history, setHistory] = useState<string[]>([GUIDE_START]);
-  const [answers, setAnswers] = useState<string[]>([]);
+  // 回答は「どの質問の何番目の選択肢か」で持つ（途中で言語を切り替えても表示が追従するように）
+  const [answers, setAnswers] = useState<{ nodeId: string; index: number }[]>([]);
   const [resultId, setResultId] = useState<string | null>(null);
 
   const currentNode = getLocalizedNode(history[history.length - 1], locale);
 
-  const handleAnswer = (label: string, next: string) => {
+  const handleAnswer = (index: number, next: string) => {
     const testId = parseResult(next);
-    setAnswers((prev) => [...prev, label]);
+    setAnswers((prev) => [...prev, { nodeId: currentNode.id, index }]);
     if (testId) {
       setResultId(testId);
     } else {
@@ -66,12 +67,14 @@ export default function TestGuide() {
         <ol className="mb-6 flex flex-wrap gap-x-2 gap-y-1 text-xs text-textSub">
           {answers.map((a, i) => (
             <li key={i} className="rounded-full bg-surface px-2 py-1">
-              {a}
+              {getLocalizedNode(a.nodeId, locale).options[a.index]?.label}
             </li>
           ))}
         </ol>
       )}
 
+      {/* 質問が切り替わったことを読み上げソフトにも伝える */}
+      <div aria-live="polite">
       {resultDef ? (
         <div className="rounded-xl border border-primary bg-card p-6 shadow-sm">
           <p className="mb-1 text-sm font-bold text-primary">{t('guide.recommendedLabel')}</p>
@@ -97,11 +100,11 @@ export default function TestGuide() {
         <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
           <p className="mb-4 text-lg font-bold text-textMain">{currentNode.question}</p>
           <div className="flex flex-col gap-2">
-            {currentNode.options.map((opt) => (
+            {currentNode.options.map((opt, index) => (
               <button
                 key={opt.label}
                 type="button"
-                onClick={() => handleAnswer(opt.label, opt.next)}
+                onClick={() => handleAnswer(index, opt.next)}
                 className="rounded-lg border border-border px-4 py-3 text-left text-sm text-textMain hover:border-primary hover:bg-primary/5"
               >
                 {opt.label}
@@ -110,6 +113,7 @@ export default function TestGuide() {
           </div>
         </div>
       )}
+      </div>
 
       <div className="mt-6 flex justify-between text-sm">
         <button

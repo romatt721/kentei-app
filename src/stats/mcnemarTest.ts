@@ -27,7 +27,9 @@ export function mcnemarTest(observed: number[][]): TestResult {
     );
   }
 
-  const chi2 = (Math.abs(b - c) - 1) ** 2 / nChanged;
+  // 連続性補正は |b−c| を 1 だけ 0 に近づける操作なので、0 より小さくはしない。
+  // これが無いと b = c のとき (0−1)² = 1 となり、完全に対称な表なのに χ² > 0 になってしまう。
+  const chi2 = Math.max(0, Math.abs(b - c) - 1) ** 2 / nChanged;
   const kMin = Math.min(b, c);
   const isExact = nChanged <= 25;
 

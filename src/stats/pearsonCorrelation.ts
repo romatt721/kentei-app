@@ -1,7 +1,7 @@
 import jStat from 'jstat';
 import { mean } from 'simple-statistics';
 import type { TestResult } from '../types';
-import { StatError, summarize } from './utils';
+import { isConstant, StatError, summarize } from './utils';
 
 /** 相関係数の強さの言語的解釈（|r| に基づく目安） */
 export function correlationLabel(r: number): string {
@@ -16,6 +16,12 @@ export function correlationLabel(r: number): string {
 
 /** ピアソンの積率相関係数を計算する */
 export function pearsonR(x: number[], y: number[]): number {
+  // 平方和が0かどうかではなく入力値そのもので判定する（isConstant のコメント参照）
+  if (isConstant(x) || isConstant(y)) {
+    throw new StatError(
+      '一方の変数の値がすべて同一のため、相関係数を計算できません。',
+    );
+  }
   const mx = mean(x);
   const my = mean(y);
   let sxy = 0;

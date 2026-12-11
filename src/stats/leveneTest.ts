@@ -1,7 +1,7 @@
 import jStat from 'jstat';
 import { mean } from 'simple-statistics';
 import type { TestResult } from '../types';
-import { StatError, summarize } from './utils';
+import { isConstant, StatError, sumSquaredDeviations, summarize } from './utils';
 
 /** ルビーン検定（平均値中心・2群以上の等分散性の検定） */
 export function leveneTest(groups: number[][]): TestResult {
@@ -16,6 +16,8 @@ export function leveneTest(groups: number[][]): TestResult {
   }
   // 各データと群平均との絶対偏差 z に対して一元配置分散分析を行う
   const zGroups = groups.map((g) => {
+    // 値がすべて同一の群は偏差を厳密に0とする（平均の丸め誤差を偏差として拾わないため）
+    if (isConstant(g)) return g.map(() => 0);
     const m = mean(g);
     return g.map((v) => Math.abs(v - m));
   });
@@ -28,7 +30,7 @@ export function leveneTest(groups: number[][]): TestResult {
   let ssw = 0;
   zGroups.forEach((z, i) => {
     ssb += z.length * (zMeans[i] - zGrand) ** 2;
-    for (const v of z) ssw += (v - zMeans[i]) ** 2;
+    ssw += sumSquaredDeviations(z);
   });
   const dfB = k - 1;
   const dfW = N - k;

@@ -2,7 +2,7 @@ import jStat from 'jstat';
 import { mean } from 'simple-statistics';
 import type { TestResult } from '../types';
 import { interpretD } from './effectSize';
-import { sampleVariance, StatError, summarize } from './utils';
+import { exactDiff, sampleVariance, StatError, summarize } from './utils';
 
 /** 対応あり2標本t検定（両側） */
 export function tTestPaired(a: number[], b: number[]): TestResult {
@@ -13,7 +13,7 @@ export function tTestPaired(a: number[], b: number[]): TestResult {
   if (n < 2) {
     throw new StatError('2ペア以上のデータが必要です。');
   }
-  const diffs = a.map((v, i) => v - b[i]);
+  const diffs = a.map((v, i) => exactDiff(v, b[i]));
   const dMean = mean(diffs);
   const dVar = sampleVariance(diffs);
   if (dVar === 0) {

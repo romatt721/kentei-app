@@ -60,9 +60,10 @@ export function chiSquareIndependence(observed: number[][]): TestResult {
       {
         label: "Cramér's V",
         value: Math.sqrt(chi2 / (total * Math.min(rows - 1, cols - 1))),
-        interpretation: interpretR(
-          Math.sqrt(chi2 / (total * Math.min(rows - 1, cols - 1))),
-        ),
+        // Cohen (1988) の目安 0.1 / 0.3 / 0.5 は w = √(χ²/N) に対するもの。
+        // V = w / √(min(行,列)−1) なので、3×3以上の表で V にそのまま当てはめると
+        // 効果を過小評価する。解釈ラベルは w に換算して判定する（2×k表では V = w）。
+        interpretation: interpretR(Math.sqrt(chi2 / total)),
       },
     ],
     warnings,
