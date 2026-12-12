@@ -3,7 +3,7 @@ import { mean } from 'simple-statistics';
 import type { TestResult, TukeyRow } from '../types';
 import { interpretEta } from './effectSize';
 import { ptukey } from './tukey';
-import { StatError, summarize } from './utils';
+import { StatError, sumSquaredDeviations, summarize } from './utils';
 
 /** 一元配置分散分析（One-way ANOVA）＋ Tukey-Kramer 多重比較 */
 export function oneWayAnova(groups: number[][]): TestResult {
@@ -25,9 +25,7 @@ export function oneWayAnova(groups: number[][]): TestResult {
   let ssw = 0;
   groups.forEach((g, i) => {
     ssb += g.length * (groupMeans[i] - grandMean) ** 2;
-    for (const v of g) {
-      ssw += (v - groupMeans[i]) ** 2;
-    }
+    ssw += sumSquaredDeviations(g);
   });
 
   const dfB = k - 1;

@@ -1,14 +1,15 @@
 import jStat from 'jstat';
 import type { TestResult } from '../types';
 import { interpretR } from './effectSize';
-import { rankWithTies, StatError, summarize, tieCorrectionSum } from './utils';
+import { exactDiff, rankWithTies, StatError, summarize, tieCorrectionSum } from './utils';
 
 /** ウィルコクソン符号順位検定（正規近似・同順位補正・連続性補正・両側） */
 export function wilcoxonSigned(a: number[], b: number[]): TestResult {
   if (a.length !== b.length) {
     throw new StatError('2つの条件のデータ数が一致していません。');
   }
-  const diffs = a.map((v, i) => v - b[i]).filter((d) => d !== 0);
+  // 差は exactDiff で求める（浮動小数点誤差で同順位を取りこぼさないため）
+  const diffs = a.map((v, i) => exactDiff(v, b[i])).filter((d) => d !== 0);
   const n = diffs.length;
   if (n < 1) {
     throw new StatError(

@@ -13,7 +13,7 @@
     <title>有意差検定の計算サイト｜t検定・ANOVAやP値をブラウザで簡単計算</title>
     <meta
       name="description"
-      content="有意差検定を無料でブラウザ計算。t検定・分散分析（ANOVA）・カイ二乗検定などP値が求まる23種類の統計的検定に対応。データはサーバーに送信されません。日本語・英語対応。"
+      content="有意差検定を無料でブラウザ計算。t検定・分散分析（ANOVA）・カイ二乗検定などP値が求まる23種類の統計的検定に対応。入力データはサーバーに送信されません。日本語・英語対応。"
     />
     <!--seo-head-end-->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -32,9 +32,10 @@
         startup: { typeset: false },
       };
     </script>
+    <!-- 数式表示ライブラリ。バージョンを固定して、意図しない更新で表示が変わらないようにしている -->
     <script
       async
-      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+      src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
     ></script>
     <script
       async

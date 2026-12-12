@@ -28,16 +28,28 @@ const BOUNDED_STAT_IDS = new Set(['shapiro-wilk']);
 
 const CORRELATION_SYMBOL: Record<string, string> = {
   'pearson-correlation': 'r',
-  'spearman-correlation': 'ρs',
+  // APA形式ではスピアマンの順位相関係数を r に添字 s を付けて表す（プレーンテキストでは rs）
+  'spearman-correlation': 'rs',
   'kendall-tau': 'τb',
 };
 
-/** p値をAPA形式に整形する（先頭0省略・3桁、p<.001は不等号表記） */
+/**
+ * p値をAPA形式に整形する（先頭0省略・3桁、p<.001は不等号表記）。
+ * 丸めると1.000になる場合は、先頭0を省略する書式と矛盾しないよう「p > .999」と表記する。
+ */
 function formatApaP(p: number): string {
   if (p < 0.001) return 'p < .001';
+  if (p >= 0.9995) return 'p > .999';
   const noZero = p.toFixed(3).replace(/^0\./, '.');
   return `p = ${noZero}`;
 }
+
+/** χ²検定のうち、APA形式で自由度と一緒に総度数 N を併記するもの（例：χ²(1, N = 100) = 0.79） */
+const CHI2_WITH_N: Record<string, string> = {
+  'chi-square-independence': '総度数 N',
+  'chi-square-goodness': '総度数 N',
+  'mcnemar-test': '総ペア数 N',
+};
 
 /** 検定統計量（t・F・χ²・U など、絶対値が1未満でも0を残す）を2桁に整形する */
 function formatApaValue(v: number): string {
@@ -113,7 +125,10 @@ export function formatApa(result: TestResult, locale: Locale = 'ja'): string {
     ? formatApaBounded(result.statValue)
     : formatApaValue(result.statValue);
   if (result.df) {
-    return `${symbol}(${result.df}) = ${valueStr}, ${pPart}`;
+    const nLabel = CHI2_WITH_N[testId];
+    const n = nLabel ? findExtra(result, nLabel) : undefined;
+    const dfPart = n ? `${result.df}, N = ${n}` : result.df;
+    return `${symbol}(${dfPart}) = ${valueStr}, ${pPart}`;
   }
   return `${symbol} = ${valueStr}, ${pPart}`;
 }

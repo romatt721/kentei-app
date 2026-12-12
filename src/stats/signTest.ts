@@ -1,13 +1,13 @@
 import type { TestResult } from '../types';
 import { logChoose } from './normal';
-import { StatError, summarize } from './utils';
+import { exactDiff, StatError, summarize } from './utils';
 
 /** 符号検定（正確二項検定・両側） */
 export function signTest(a: number[], b: number[]): TestResult {
   if (a.length !== b.length) {
     throw new StatError('2つの条件のデータ数が一致していません。');
   }
-  const diffs = a.map((v, i) => v - b[i]).filter((d) => d !== 0);
+  const diffs = a.map((v, i) => exactDiff(v, b[i])).filter((d) => d !== 0);
   const n = diffs.length;
   if (n < 1) {
     throw new StatError('すべてのペアの差が0のため、検定を実行できません。');

@@ -36,7 +36,7 @@ const CONTENT: Record<
       {
         heading: '信頼性への取り組み',
         paragraphs: [
-          '統計計算の正確さは本サイトの生命線です。全検定の計算結果を統計ソフトウェアRおよび既知の数表と照合する自動検算を整備し、ソースコードもGitHubで全体公開しています。検算の方法と既知の制限事項は「計算結果の検証について」のページで公開しています。',
+          '統計計算の正確さは本サイトの生命線です。全検定の計算結果を、統計ソフトウェアR・SciPy（Python）の出力や既知の数表と照合する自動検算を整備し、ソースコードもGitHubで全体公開しています。検算の方法と既知の制限事項は「計算結果の検証について」のページで公開しています。',
         ],
       },
       {
@@ -72,7 +72,7 @@ const CONTENT: Record<
       {
         heading: 'Commitment to Accuracy',
         paragraphs: [
-          'The accuracy of the statistical calculations is the foundation of this site. Every test is checked by an automated verification suite against the statistical software R and published reference tables, and the full source code is publicly available on GitHub. The verification methodology and known limitations are documented on the "How Accuracy Is Verified" page.',
+          'The accuracy of the statistical calculations is the foundation of this site. Every test is checked by an automated verification suite against output from the statistical software R and SciPy (Python) and against published reference tables, and the full source code is publicly available on GitHub. The verification methodology and known limitations are documented on the "How Accuracy Is Verified" page.',
         ],
       },
       {

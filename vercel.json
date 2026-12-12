@@ -1,8 +1,8 @@
 {
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/params", "destination": "/index.html" },
-    { "source": "/input", "destination": "/index.html" },
-    { "source": "/result", "destination": "/index.html" }
+    { "source": "/params", "destination": "/app-shell.html" },
+    { "source": "/input", "destination": "/app-shell.html" },
+    { "source": "/result", "destination": "/app-shell.html" }
   ]
 }

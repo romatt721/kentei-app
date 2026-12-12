@@ -17,7 +17,7 @@ export function kruskalWallis(groups: number[][]): TestResult {
   const all = groups.flat();
   const N = all.length;
   if (N <= k) {
-    throw new StatError('データ数が少なすぎます。');
+    throw new StatError('データ数が少なすぎます。全体のデータ数が群の数より多くなるようにしてください。');
   }
   const ranks = rankWithTies(all);
 

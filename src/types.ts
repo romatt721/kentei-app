@@ -79,7 +79,7 @@ export interface TestDef {
   id: string;
   name: string;
   category: Category;
-  /** 1: MVPで実装済み / 2: 準備中 */
+  /** 1: 計算まで実装済み / 2: 準備中（現在は全23検定が1） */
   phase: 1 | 2;
   /** 画面Aのカードに表示する短い説明 */
   description: string;

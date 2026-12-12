@@ -10,7 +10,8 @@
     "prerender": "tsx scripts/prerender.ts",
     "lint": "oxlint",
     "preview": "vite preview",
-    "verify": "tsx scripts/verify.ts"
+    "verify": "tsx scripts/verify.ts",
+    "crosscheck": "tsx scripts/crosscheck/gen.ts .crosscheck/cases.json && python3 scripts/crosscheck/check.py .crosscheck/cases.json .crosscheck/issues.json"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

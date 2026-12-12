@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLocale } from '../i18n/LocaleContext';
 import { getRouteMeta } from './routeMeta';
-import { SITE_NAME } from './siteConfig';
+import { OG_IMAGE, SITE_NAME } from './siteConfig';
 
 /**
  * headのタグを「あれば書き換え、なければ作る」。
@@ -58,10 +58,14 @@ export function useSeo(): void {
     upsertMetaProperty('og:title', meta.title);
     upsertMetaProperty('og:description', meta.description);
     upsertMetaProperty('og:url', meta.canonical);
+    upsertMetaProperty('og:image', OG_IMAGE.url);
+    upsertMetaProperty('og:image:width', String(OG_IMAGE.width));
+    upsertMetaProperty('og:image:height', String(OG_IMAGE.height));
 
-    upsertMetaName('twitter:card', 'summary');
+    upsertMetaName('twitter:card', 'summary_large_image');
     upsertMetaName('twitter:title', meta.title);
     upsertMetaName('twitter:description', meta.description);
+    upsertMetaName('twitter:image', OG_IMAGE.url);
 
     if (meta.noindex) {
       upsertMetaName('robots', 'noindex, follow');

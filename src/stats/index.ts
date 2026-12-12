@@ -44,8 +44,8 @@ export function getColumnLabels(def: TestDef, params: ParamsState, locale: Local
     const labels: string[] = [];
     for (let i = 0; i < params.a; i++) {
       for (let j = 0; j < params.b; j++) {
-        // 「A1・B1」表記は言語に依存しないためそのまま使う
-        labels.push(`A${i + 1}・B${j + 1}`);
+        // 英語表示では日本語の中黒（・）ではなく英字用の中点（·）を使う
+        labels.push(isEn ? `A${i + 1}·B${j + 1}` : `A${i + 1}・B${j + 1}`);
       }
     }
     return labels;
@@ -74,13 +74,18 @@ export function getRowLabel(def: TestDef, rowIndex: number, locale: Locale = 'ja
 
 /** セルの文字列を数値に変換する。数値でなければ null */
 export function parseCell(raw: string): number | null {
-  const s = raw.trim().replace(/[０-９．－ー]/g, (ch) => {
+  const s = raw.trim().replace(/[０-９．－ー−‐–＋]/g, (ch) => {
     // 全角数字・記号を半角に変換
     if (ch === '．') return '.';
-    if (ch === '－' || ch === 'ー') return '-';
+    if (ch === '＋') return '+';
+    // マイナスとして使われる文字: 全角ハイフン・長音・U+2212（Word・Web・PDFの表の負号）・
+    // U+2010（ハイフン）・U+2013（enダッシュ）
+    if ('－ー−‐–'.includes(ch)) return '-';
     return String.fromCharCode(ch.charCodeAt(0) - 0xfee0);
   });
-  if (s === '') return null;
+  // 10進数の表記だけを受け付ける。Number() は "0x10"（16進数）や "0b11"（2進数）も
+  // 数値に変換してしまうため、形式を先に確認する。
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return null;
   const v = Number(s);
   return Number.isFinite(v) ? v : null;
 }

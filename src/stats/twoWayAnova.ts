@@ -2,7 +2,7 @@ import jStat from 'jstat';
 import { mean } from 'simple-statistics';
 import type { TestResult } from '../types';
 import { interpretEta } from './effectSize';
-import { StatError, summarize } from './utils';
+import { StatError, sumSquaredDeviations, summarize } from './utils';
 
 /**
  * 二元配置分散分析（繰り返しあり・釣り合い型）
@@ -42,10 +42,7 @@ export function twoWayAnova(cells: number[][], a: number, b: number): TestResult
       ssAB += n * (cellMeans[i * b + j] - aMeans[i] - bMeans[j] + grand) ** 2;
     }
   }
-  let ssE = 0;
-  cells.forEach((c, idx) => {
-    for (const v of c) ssE += (v - cellMeans[idx]) ** 2;
-  });
+  const ssE = cells.reduce((s, c) => s + sumSquaredDeviations(c), 0);
 
   const dfA = a - 1;
   const dfB = b - 1;

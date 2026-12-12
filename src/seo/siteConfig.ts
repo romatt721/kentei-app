@@ -17,3 +17,13 @@ export const SITE_NAME: Record<'ja' | 'en', string> = {
 export function absoluteUrl(path: string): string {
   return path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`;
 }
+
+/**
+ * SNSなどでURLが共有されたときに表示されるサムネイル画像（OGP画像）。
+ * 実体は public/og-image.png（1200×630ピクセル）。
+ */
+export const OG_IMAGE = {
+  url: absoluteUrl('/og-image.png'),
+  width: 1200,
+  height: 630,
+} as const;

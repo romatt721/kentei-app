@@ -12,6 +12,8 @@ dist
 dist-ssr
 # プリレンダリング用のサーバーバンドル（scripts/prerender.ts が使う中間生成物）
 .prerender
+# 他の統計ソフトとの照合（npm run crosscheck）の出力
+.crosscheck
 *.local
 
 # Editor directories and files

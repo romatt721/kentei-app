@@ -25,7 +25,7 @@ const STATIC_PAGES: Record<Locale, Record<string, StaticMeta>> = {
     '/': {
       title: '有意差検定の計算サイト｜t検定・ANOVAやP値をブラウザで簡単計算',
       description:
-        '有意差検定を無料でブラウザ計算。t検定・分散分析（ANOVA）・カイ二乗検定などP値が求まる23種類の統計的検定に対応。データはサーバーに送信されません。日本語・英語対応。',
+        '有意差検定を無料でブラウザ計算。t検定・分散分析（ANOVA）・カイ二乗検定などP値が求まる23種類の統計的検定に対応。入力データはサーバーに送信されません。日本語・英語対応。',
     },
     '/guide': {
       title: '検定の選び方ガイド｜質問に答えるだけで使うべき統計手法がわかる',
@@ -38,18 +38,18 @@ const STATIC_PAGES: Record<Locale, Record<string, StaticMeta>> = {
         '対応のあり／なしのt検定、一元・二元配置分散分析、マン・ホイットニーU検定、カイ二乗検定など23種類の統計的検定を、目的・帰無仮説・前提条件・計算式つきで解説します。',
     },
     '/about': {
-      title: '運営者情報',
+      title: 'サイトについて（運営者情報）',
       description: '「有意差検定の計算サイト」の運営者情報と、サイトの目的・運営方針について。',
     },
     '/faq': {
       title: 'よくある質問（FAQ）',
       description:
-        '有意差検定の計算サイトについてのよくある質問。データの取り扱い、対応している検定、P値の解釈、計算精度などにお答えします。',
+        '有意差検定の計算サイトについてのよくある質問。入力データの取り扱い、対応している検定、検定の選び方、計算結果の検証方法、スマートフォンでの利用などにお答えします。',
     },
     '/verification': {
-      title: '計算結果の検証について｜Rや統計数表との照合方法',
+      title: '計算結果の検証について｜R・SciPyや統計数表との照合方法',
       description:
-        '本サイトの検定統計量・P値が正しいことを、R（stats パッケージ）の出力や統計数表と照合して検証しています。検算スクリプトの内容もあわせて公開しています。',
+        '本サイトの検定統計量・P値を、統計ソフトR・SciPy（Python）の出力や統計数表と照合して検証しています。検算の方法、既知の制限事項、検算スクリプトを公開しています。',
     },
     '/contact': {
       title: 'お問い合わせ',
@@ -71,9 +71,9 @@ const STATIC_PAGES: Record<Locale, Record<string, StaticMeta>> = {
   },
   en: {
     '/': {
-      title: 'Significance Test Calculator | Run t-tests, ANOVA and P-values in Your Browser',
+      title: 'Significance Test Calculator | t-tests, ANOVA and More in Your Browser',
       description:
-        'Free browser-based significance testing. 23 statistical tests including t-tests, ANOVA and chi-square, with p-values. Your data never leaves your browser. Japanese and English.',
+        'Free browser-based significance testing. 23 statistical tests including t-tests, ANOVA and chi-square, with p-values. The data you enter never leaves your browser. Japanese and English.',
     },
     '/guide': {
       title: 'Which Statistical Test Should I Use? | Guided Test Selector',
@@ -86,18 +86,18 @@ const STATIC_PAGES: Record<Locale, Record<string, StaticMeta>> = {
         'Paired and unpaired t-tests, one-way and two-way ANOVA, Mann-Whitney U, chi-square and more — each explained with its purpose, null hypothesis, assumptions and formula.',
     },
     '/about': {
-      title: 'About',
+      title: 'About This Site',
       description: 'About the Significance Test Calculator: who runs it and why it exists.',
     },
     '/faq': {
       title: 'Frequently Asked Questions',
       description:
-        'Common questions about the Significance Test Calculator: data handling, supported tests, interpreting p-values and numerical accuracy.',
+        'Common questions about the Significance Test Calculator: how your data is handled, supported tests, choosing a test, how results are verified and smartphone use.',
     },
     '/verification': {
-      title: 'How Results Are Verified | Cross-checked Against R',
+      title: 'How Results Are Verified | Cross-checked Against R and SciPy',
       description:
-        'Every test statistic and p-value on this site is cross-checked against R (stats package) and published statistical tables. The verification script is public.',
+        'Test statistics and p-values on this site are cross-checked against R, SciPy (Python) and published statistical tables. The method, known limitations and verification scripts are public.',
     },
     '/contact': {
       title: 'Contact',
@@ -118,6 +118,27 @@ const STATIC_PAGES: Record<Locale, Record<string, StaticMeta>> = {
     },
   },
 };
+
+/** 存在しないURL（404ページ）用のメタ情報 */
+const NOT_FOUND_PAGE: Record<Locale, StaticMeta> = {
+  ja: {
+    title: 'ページが見つかりません',
+    description: 'お探しのページは見つかりませんでした。URLが変更されたか、削除された可能性があります。',
+  },
+  en: {
+    title: 'Page Not Found',
+    description: 'The page you are looking for could not be found. It may have been moved or removed.',
+  },
+};
+
+/**
+ * 計算の操作途中の画面。単独では固有のコンテンツを持たないのでインデックスさせない
+ * （vercel.json で app-shell.html に書き換えられ、ブラウザ側で描画される）。
+ */
+const APP_SCREEN_ROUTES = ['/params', '/input', '/result'];
+
+/** 英語タイトルがこの文字数を超える場合はサイト名を付けない（検索結果で途中で切れるため） */
+const EN_TITLE_MAX_LENGTH = 70;
 
 /**
  * 検索エンジンにインデックスさせたい全ルート。
@@ -141,7 +162,9 @@ export const INDEXABLE_ROUTES: string[] = [
 function withSiteName(title: string, locale: Locale): string {
   const site = SITE_NAME[locale];
   if (title.includes(site)) return title;
-  return locale === 'ja' ? `${title}｜${site}` : `${title} | ${site}`;
+  if (locale === 'ja') return `${title}｜${site}`;
+  const full = `${title} | ${site}`;
+  return full.length > EN_TITLE_MAX_LENGTH ? title : full;
 }
 
 /** 個別検定の説明ページ（/explain/:testId）のメタ情報 */
@@ -152,7 +175,7 @@ function explainDetailMeta(testId: string, locale: Locale): StaticMeta | null {
   return locale === 'ja'
     ? {
         title: `${name}とは｜目的・前提条件・計算式とP値の求め方`,
-        description: `${description} 帰無仮説・前提条件・計算式をわかりやすく解説し、ブラウザ上で無料で計算できます。`,
+        description: `${description}帰無仮説・前提条件・計算式をわかりやすく解説し、ブラウザ上で無料で計算できます。`,
       }
     : {
         title: `${name}: Purpose, Assumptions and Formula`,
@@ -160,9 +183,21 @@ function explainDetailMeta(testId: string, locale: Locale): StaticMeta | null {
       };
 }
 
+/** 404ページ用のメタ情報（noindex） */
+function notFoundMeta(locale: Locale): RouteMeta {
+  const meta = NOT_FOUND_PAGE[locale];
+  return {
+    title: withSiteName(meta.title, locale),
+    description: meta.description,
+    canonical: absoluteUrl('/'),
+    noindex: true,
+  };
+}
+
 /**
  * パスと言語からページのメタ情報を返す。
- * 未知のパスはトップページのメタ情報をnoindexで返す（SPAのフォールバック用）。
+ * 計算の操作途中の画面（/params など）はトップページのメタ情報をnoindexで、
+ * 存在しないパスは404ページ用のメタ情報をnoindexで返す。
  */
 export function getRouteMeta(pathname: string, locale: Locale): RouteMeta {
   // 末尾スラッシュを正規化（'/' はそのまま）
@@ -180,13 +215,8 @@ export function getRouteMeta(pathname: string, locale: Locale): RouteMeta {
         noindex: false,
       };
     }
-    // 存在しない検定IDは /explain へリダイレクトされるのでインデックス不要
-    return {
-      title: withSiteName(pages['/explain'].title, locale),
-      description: pages['/explain'].description,
-      canonical: absoluteUrl('/explain'),
-      noindex: true,
-    };
+    // 存在しない検定IDでは404ページを表示する（src/pages/ExplainDetail.tsx）
+    return notFoundMeta(locale);
   }
 
   const staticMeta = pages[path];
@@ -199,11 +229,14 @@ export function getRouteMeta(pathname: string, locale: Locale): RouteMeta {
     };
   }
 
-  // /params・/input・/result・その他未知のパス
-  return {
-    title: withSiteName(pages['/'].title, locale),
-    description: pages['/'].description,
-    canonical: absoluteUrl('/'),
-    noindex: true,
-  };
+  if (APP_SCREEN_ROUTES.includes(path)) {
+    return {
+      title: withSiteName(pages['/'].title, locale),
+      description: pages['/'].description,
+      canonical: absoluteUrl('/'),
+      noindex: true,
+    };
+  }
+
+  return notFoundMeta(locale);
 }

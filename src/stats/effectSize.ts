@@ -20,7 +20,7 @@ export function interpretEta(eta: number): string {
   return '大きい効果';
 }
 
-/** r 系（r = z/√N, Cramér's V, Cohen's w, φ）: 0.1 / 0.3 / 0.5 */
+/** r 系（r = z/√N, Cohen's w, φ）: 0.1 / 0.3 / 0.5。Cramér's V は w に換算してから渡すこと */
 export function interpretR(r: number): string {
   const abs = Math.abs(r);
   if (abs < 0.1) return 'ごく小さい効果';

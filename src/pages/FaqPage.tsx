@@ -28,6 +28,10 @@ const CONTENT: Record<'ja' | 'en', { title: string; subtitle: string; items: Faq
         a: '「検定選択ガイド」で、データの形やいくつかの質問に答えるだけで適切な検定を提案する機能をご用意しています。ホーム画面からアクセスできます。',
       },
       {
+        q: '計算結果が正しいことは、どのように確認していますか？',
+        a: '全23種類の検定について、統計ソフトウェアR・SciPy（Python）の出力や統計数表と照合する自動検算を行っています。検算の方法と既知の制限事項は「計算結果の検証について」のページで公開しています。ただし、これは正確性を保証するものではありません（次の項目もあわせてご覧ください）。',
+      },
+      {
         q: '計算結果は研究発表や論文にそのまま使えますか？',
         a: '本サイトの計算結果は学習・参考目的で提供するものであり、正確性・完全性を保証するものではありません。研究発表や論文投稿、医療上の意思決定など重要な用途では、必ず専門家の確認と専用の統計ソフトウェア（R、SPSS等）による検証を行ってください。',
       },
@@ -72,6 +76,10 @@ const CONTENT: Record<'ja' | 'en', { title: string; subtitle: string; items: Faq
       {
         q: "I'm not sure which test to use.",
         a: 'Use the "Test Selection Wizard," which suggests an appropriate test after you answer a few questions about your data. It is accessible from the home screen.',
+      },
+      {
+        q: 'How do you check that the results are correct?',
+        a: 'All 23 tests are checked by an automated verification suite against output from the statistical software R and SciPy (Python) and against published statistical tables. The method and known limitations are documented on the "How Accuracy Is Verified" page. This is not a guarantee of accuracy, however — see the next question as well.',
       },
       {
         q: 'Can I use the results directly in a research paper?',
@@ -120,11 +128,18 @@ export default function FaqPage() {
         ))}
       </div>
 
-      <p className="mt-6 text-sm">
-        <Link to="/contact" className="font-bold text-primary hover:underline">
-          {t('footer.contact')} →
-        </Link>
-      </p>
+      <ul className="mt-6 flex flex-col gap-2 text-sm">
+        <li>
+          <Link to="/verification" className="font-bold text-primary hover:underline">
+            {t('footer.verification')} →
+          </Link>
+        </li>
+        <li>
+          <Link to="/contact" className="font-bold text-primary hover:underline">
+            {t('footer.contact')} →
+          </Link>
+        </li>
+      </ul>
     </div>
   );
 }

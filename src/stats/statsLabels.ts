@@ -21,7 +21,8 @@ const EXACT: Record<string, string> = {
   '2×2以上の分割表が必要です。': 'A contingency table of at least 2×2 is required.',
   '2×2の分割表が必要です。': 'A 2×2 contingency table is required.',
   '2カテゴリ以上が必要です。': 'At least 2 categories are required.',
-  'データ数が少なすぎます。': 'There are too few data points.',
+  'データ数が少なすぎます。全体のデータ数が群の数より多くなるようにしてください。':
+    'There are too few data points. The total number of observations must exceed the number of groups.',
   '2つ以上のデータが必要です。': 'At least 2 data points are required.',
   '3つ以上のデータが必要です。': 'At least 3 data points are required.',
   'すべての値が同一のため、検定を実行できません。': 'All values are identical, so the test cannot be performed.',
@@ -143,6 +144,7 @@ const EXACT: Record<string, string> = {
   '観測された表の生起確率': 'Probability of the observed table',
   'オッズ比 (ad/bc)': 'Odds ratio (ad/bc)',
   'φ係数': 'φ coefficient',
+  'η²H（(H−k+1)/(N−k)）': 'η²H ((H−k+1)/(N−k))',
   "Cohen's w（√(χ²/N)）": "Cohen's w (√(χ²/N))",
   '協和対の数 C': 'Number of concordant pairs C',
   '不協和対の数 D': 'Number of discordant pairs D',
@@ -242,6 +244,8 @@ const PATTERNS: { re: RegExp; replace: (m: RegExpMatchArray) => string }[] = [
   { re: /^群(\d+) - 群(\d+)$/, replace: (m) => `Group ${m[1]} - Group ${m[2]}` },
   { re: /^群(\d+)$/, replace: (m) => `Group ${m[1]}` },
   { re: /^条件(\d+)$/, replace: (m) => `Condition ${m[1]}` },
+  // 二元配置分散分析のセル名。日本語の中黒（・）を英字用の中点（·）に置き換える
+  { re: /^A(\d+)・B(\d+)$/, replace: (m) => `A${m[1]}·B${m[2]}` },
   {
     re: /^期待度数が5未満のセルが(\d+)個あります。χ²近似の精度が下がるため、2×2の場合はフィッシャーの正確確率検定の使用を検討してください。$/,
     replace: (m) =>

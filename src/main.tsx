@@ -12,8 +12,11 @@ const tree = (
 )
 
 // 本番ビルドでは scripts/prerender.ts が各ルートのHTMLを #root に埋め込んでいるので
-// ハイドレーションする。開発サーバーでは #root が空なので通常のレンダリングを行う。
-if (container.firstElementChild) {
+// ハイドレーションする（埋め込み済みのHTMLをそのまま生かして操作できるようにする）。
+// 次の場合は通常のレンダリング（描画し直し）を行う。
+//   - #root が空のとき（開発サーバー、および /params・/input・/result 用の app-shell.html）
+//   - #root に data-fresh-render が付いているとき（404.html。開かれるURLがビルド時と異なる）
+if (container.firstElementChild && !container.hasAttribute('data-fresh-render')) {
   hydrateRoot(container, tree)
 } else {
   createRoot(container).render(tree)

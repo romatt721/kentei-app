@@ -23,15 +23,31 @@ function formatStat(v: number): string {
   return Math.abs(v) >= 10000 ? v.toExponential(4) : v.toFixed(4);
 }
 
+/**
+ * 判定の言い回しの種類。検定が何を調べているかに合わせる。
+ * - diff: 差の検定（「有意差あり／なし」）
+ * - corr: 相関の検定
+ * - assoc: 分割表の独立性の検定（差ではなく「関連」の有無）
+ * - normality: 正規性の検定（有意＝正規分布からずれている、という意味になる）
+ */
+type JudgmentKind = 'diff' | 'corr' | 'assoc' | 'normality';
+
+function judgmentKindOf(result: TestResult): JudgmentKind {
+  if (result.correlation) return 'corr';
+  if (result.testId === 'chi-square-independence' || result.testId === 'fisher-exact') return 'assoc';
+  if (result.testId === 'shapiro-wilk') return 'normality';
+  return 'diff';
+}
+
 /** α水準ごとの判定表示 */
 function Judgment({
   alpha,
   p,
-  isCorrelation,
+  kind,
 }: {
   alpha: number;
   p: number;
-  isCorrelation: boolean;
+  kind: JudgmentKind;
 }) {
   const { t } = useLocale();
   const significant = p < alpha;
@@ -47,9 +63,7 @@ function Judgment({
           significant ? 'text-accent' : 'text-textSub'
         }`}
       >
-        {significant
-          ? t(isCorrelation ? 'result.significantYes_corr' : 'result.significantYes_diff')
-          : t(isCorrelation ? 'result.significantNo_corr' : 'result.significantNo_diff')}
+        {t(`result.${significant ? 'significantYes' : 'significantNo'}_${kind}`)}
       </p>
       <p className="mt-1 text-xs text-textSub">
         {t(significant ? 'result.rejectYes' : 'result.rejectNo', { alpha })}
@@ -94,7 +108,7 @@ export default function ResultPage() {
 
   const defRaw = getTestById(result.testId);
   const def = defRaw ? getLocalizedTest(defRaw, locale) : undefined;
-  const isCorrelation = !!result.correlation;
+  const judgmentKind = judgmentKindOf(result);
   const tr = (s: string) => translateStatsText(s, locale);
 
   const handleRestart = () => {
@@ -165,7 +179,7 @@ export default function ResultPage() {
                 </div>
               )}
               <div>
-                <p className="text-sm text-textSub">{t('result.pValueBoth')}</p>
+                <p className="text-sm text-textSub">{t('result.pValue')}</p>
                 <p className="text-3xl font-bold text-primary">
                   {formatP(result.pValue)}
                 </p>
@@ -173,8 +187,8 @@ export default function ResultPage() {
             </div>
 
             <div className="flex flex-col gap-4 sm:flex-row">
-              <Judgment alpha={0.05} p={result.pValue} isCorrelation={isCorrelation} />
-              <Judgment alpha={0.01} p={result.pValue} isCorrelation={isCorrelation} />
+              <Judgment alpha={0.05} p={result.pValue} kind={judgmentKind} />
+              <Judgment alpha={0.01} p={result.pValue} kind={judgmentKind} />
             </div>
           </>
         )}

@@ -1,6 +1,13 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import { CHART_GRID, CHART_TEXT_MAIN, CHART_TEXT_SUB } from './palette';
-import { computeTicks, formatTick } from './ticks';
+import {
+  applyRangeOverride,
+  autoValueRange,
+  computeTicks,
+  formatTick,
+  resolveTickStep,
+  yAxisLeftMargin,
+} from './ticks';
 
 interface PairedSlopeProps {
   a: number[];
@@ -11,8 +18,10 @@ interface PairedSlopeProps {
   yAxisLabel?: string;
   yMin?: number;
   yMax?: number;
-  /** y軸目盛りの刻み幅（未指定なら範囲を5等分する） */
+  /** y軸目盛りの刻み幅（未指定なら自動で「きりのよい」間隔にする） */
   yTickStep?: number;
+  /** 読み上げソフト向けのグラフの説明（未指定ならタイトルを使う） */
+  ariaLabel?: string;
 }
 
 const WIDTH = 480;
@@ -24,26 +33,24 @@ const POINT_COLOR = '#1E293B';
 
 /** 対応のある2条件のデータを、対象ごとに線で結んだスロープグラフ */
 const PairedSlope = forwardRef<SVGSVGElement, PairedSlopeProps>(function PairedSlope(
-  { a, b, labelA, labelB, title, yAxisLabel, yMin: yMinOverride, yMax: yMaxOverride, yTickStep },
+  { a, b, labelA, labelB, title, yAxisLabel, yMin: yMinOverride, yMax: yMaxOverride, yTickStep, ariaLabel },
   ref,
 ) {
-  const plotW = WIDTH - MARGIN.left - MARGIN.right;
-  const plotH = HEIGHT - MARGIN.top - MARGIN.bottom;
+  const clipId = useId();
   const all = [...a, ...b];
   if (all.length === 0) return null;
 
-  const vMin0 = Math.min(...all);
-  const vMax0 = Math.max(...all);
-  const pad = (vMax0 - vMin0) * 0.1 || 1;
-  let vMin = vMin0 - pad;
-  let vMax = vMax0 + pad;
-  if (yMinOverride !== undefined) vMin = yMinOverride;
-  if (yMaxOverride !== undefined) vMax = yMaxOverride;
+  const { min: vMin, max: vMax } = applyRangeOverride(autoValueRange(all), yMinOverride, yMaxOverride);
+  const tickStep = resolveTickStep(vMin, vMax, yTickStep);
+  const yTicks = computeTicks(vMin, vMax, tickStep);
+  const tickLabels = yTicks.map((v) => formatTick(v, tickStep));
+
+  const marginLeft = yAxisLeftMargin(tickLabels, !!yAxisLabel, MARGIN.left);
+  const plotW = WIDTH - marginLeft - MARGIN.right;
+  const plotH = HEIGHT - MARGIN.top - MARGIN.bottom;
   const yScale = (v: number) => plotH - ((v - vMin) / (vMax - vMin)) * plotH;
   const xA = 0;
   const xB = plotW;
-
-  const yTicks = computeTicks(vMin, vMax, yTickStep);
   const titleOffset = title ? TITLE_H : 0;
   const svgHeight = HEIGHT + titleOffset;
 
@@ -53,9 +60,7 @@ const PairedSlope = forwardRef<SVGSVGElement, PairedSlopeProps>(function PairedS
         ref={ref}
         viewBox={`0 0 ${WIDTH} ${svgHeight}`}
         role="img"
-        aria-label={
-          title ? `${title}（スロープグラフ）` : `${labelA}から${labelB}への対象ごとの変化を示すスロープグラフ`
-        }
+        aria-label={ariaLabel ?? title}
         className="mx-auto min-w-[360px]"
       >
         {title && (
@@ -63,12 +68,18 @@ const PairedSlope = forwardRef<SVGSVGElement, PairedSlopeProps>(function PairedS
             {title}
           </text>
         )}
-        <g transform={`translate(${MARGIN.left},${MARGIN.top + titleOffset})`}>
-          {yTicks.map((v) => (
+        <defs>
+          {/* 表示範囲を手動で狭めたとき、範囲外のデータがタイトルや軸ラベルに重ならないよう切り取る */}
+          <clipPath id={clipId}>
+            <rect x={-6} y={-6} width={plotW + 12} height={plotH + 12} />
+          </clipPath>
+        </defs>
+        <g transform={`translate(${marginLeft},${MARGIN.top + titleOffset})`}>
+          {yTicks.map((v, ti) => (
             <g key={v}>
               <line x1={0} x2={plotW} y1={yScale(v)} y2={yScale(v)} stroke={CHART_GRID} strokeWidth={1} />
               <text x={-8} y={yScale(v)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill={CHART_TEXT_SUB}>
-                {formatTick(v, yTickStep)}
+                {tickLabels[ti]}
               </text>
             </g>
           ))}
@@ -76,7 +87,7 @@ const PairedSlope = forwardRef<SVGSVGElement, PairedSlopeProps>(function PairedS
           {a.map((av, i) => {
             const bv = b[i];
             return (
-              <g key={i}>
+              <g key={i} clipPath={`url(#${clipId})`}>
                 <line
                   x1={xA}
                   x2={xB}
@@ -109,7 +120,7 @@ const PairedSlope = forwardRef<SVGSVGElement, PairedSlopeProps>(function PairedS
           {yAxisLabel && (
             <text
               x={-plotH / 2}
-              y={-48}
+              y={-(marginLeft - 16)}
               textAnchor="middle"
               fontSize={12}
               fontWeight="bold"

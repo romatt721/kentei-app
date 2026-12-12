@@ -60,7 +60,7 @@ function TestCard({ test }: { test: TestDef }) {
       </button>
       <Link
         to={`/explain/${test.id}`}
-        className="mt-2 text-center text-xs text-primary hover:underline"
+        className="mt-1 py-1.5 text-center text-xs text-primary hover:underline"
         aria-label={`${localized.name} — ${t('testSelector.readExplanation')}`}
       >
         {t('testSelector.readExplanation')}
@@ -89,7 +89,8 @@ export default function TestSelector() {
           type="button"
           onClick={() => setLocale(locale === 'ja' ? 'en' : 'ja')}
           className="rounded-full border border-border px-3 py-1 text-xs font-bold text-textSub hover:border-primary hover:text-primary"
-          aria-label="Switch language"
+          aria-label={t('header.langButtonAria')}
+          lang={locale === 'ja' ? 'en' : 'ja'}
         >
           {locale === 'ja' ? t('header.langButtonEn') : t('header.langButtonJa')}
         </button>
@@ -99,9 +100,9 @@ export default function TestSelector() {
       </h1>
       <p className="mb-4 text-center text-sm text-textSub">
         {t('testSelector.subtitlePrefix')}
-        <a href="/explain" className="text-primary underline hover:no-underline">
+        <Link to="/explain" className="text-primary underline hover:no-underline">
           {t('testSelector.subtitleLink')}
-        </a>
+        </Link>
         {t('testSelector.subtitleSuffix')}
       </p>
 
@@ -114,13 +115,17 @@ export default function TestSelector() {
         </Link>
       </div>
 
-      <div className="mb-6 flex justify-center gap-2" role="tablist" aria-label={t('testSelector.tabsAria')}>
+      {/* 一覧を絞り込むだけのボタンなので、タブ（tablist）ではなく押下状態つきのボタン群として伝える */}
+      <div
+        className="mb-6 flex flex-wrap justify-center gap-2"
+        role="group"
+        aria-label={t('testSelector.tabsAria')}
+      >
         {TABS.map((tb) => (
           <button
             key={tb.key}
             type="button"
-            role="tab"
-            aria-selected={tab === tb.key}
+            aria-pressed={tab === tb.key}
             onClick={() => setTab(tb.key)}
             className={`rounded-full px-4 py-1.5 text-sm font-bold ${
               tab === tb.key

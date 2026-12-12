@@ -50,8 +50,8 @@ const TESTS_EN: Record<string, TestTranslation> = {
         'A parametric test for whether the population mean differs between two conditions measured on the same subjects (paired data). It is equivalent to a one-sample t-test performed on the paired differences.',
       purpose:
         'Use this when you want to compare the mean of two paired measurements — for example, "Did a lab value change between the same patients\' pre- and post-treatment measurements?" — such as before/after or left/right comparisons.',
-      h0: 'The mean difference between the two paired conditions is 0 (μd = 0)',
-      h1: 'The mean difference between the two paired conditions is not 0 (μd ≠ 0)',
+      h0: 'The population mean of the paired differences is 0 (μd = 0)',
+      h1: 'The population mean of the paired differences is not 0 (μd ≠ 0)',
       assumptions: [
         'The data are paired (e.g., two measurements on the same subject)',
         'The differences within each pair are normally distributed',
@@ -63,17 +63,17 @@ const TESTS_EN: Record<string, TestTranslation> = {
       example:
         'Measure grip strength in 10 subjects before and after a training program to determine whether mean grip strength changed.',
       notes:
-        'If the normality of the differences is severely violated, or the data are ordinal, consider the Wilcoxon signed-rank test.',
+        'If the normality of the differences is severely violated, consider the Wilcoxon signed-rank test. If the size of the difference is not meaningful and only its direction is known, consider the sign test.',
     },
   },
 
   'one-way-anova': {
     name: 'One-Way ANOVA',
     description:
-      "Tests whether the means of three or more groups differ. If significant, follows up with Tukey's multiple comparison.",
+      "Tests whether the means of three or more groups differ. Tukey's multiple comparisons are reported as well.",
     explanation: {
       overview:
-        "A parametric test for whether the population means of three or more independent groups are all equal. If an overall significant difference is found, Tukey's method (Tukey-Kramer method) is used to test which pairs of groups differ.",
+        "A parametric test for whether the population means of three or more independent groups are all equal. Tukey's method (Tukey-Kramer method) is also used to test which pairs of groups differ. This app reports the multiple comparisons whether or not the overall ANOVA result is significant.",
       purpose:
         'Use this when you want to compare the means of three or more groups at once — for example, "Does the mean yield differ among crops grown with three different fertilizers?" Repeating t-tests inflates the Type I error rate, so ANOVA is performed first.',
       h0: 'The population means of all groups are equal (μ₁ = μ₂ = … = μk)',
@@ -155,13 +155,13 @@ const TESTS_EN: Record<string, TestTranslation> = {
       overview:
         'A nonparametric test that ranks the magnitude of the differences between two paired conditions and tests whether the distribution of differences is symmetric around 0. It is the nonparametric counterpart to the paired t-test.',
       purpose:
-        'Use this when you would like to use a paired t-test but cannot assume normality of the differences, when the data are close to ordinal, or when you want to reduce the influence of outliers.',
+        'Use this when you would like to use a paired t-test but cannot assume normality of the differences, or when you want to reduce the influence of outliers. Because the sizes of the paired differences are ranked, the data must allow those sizes to be compared.',
       h0: 'The distribution of differences between the paired conditions is symmetric about 0 (the median difference is 0)',
       h1: 'The center of the distribution of differences is shifted away from 0',
       assumptions: [
         'The data are paired',
         'The pairs are independent of one another',
-        'The magnitude of the differences is meaningful (at least ordinal)',
+        'The sizes of the paired differences can be compared and ranked (the magnitude of a difference is meaningful)',
         'The distribution of differences is roughly symmetric about its median',
       ],
       formulaNote:
@@ -169,7 +169,7 @@ const TESTS_EN: Record<string, TestTranslation> = {
       example:
         'Apply a new pain-relief method to 12 patients and test whether the change in pain score (on a 10-point scale) before and after is significant.',
       notes:
-        'The normal approximation is less accurate for small samples (a rough guideline is fewer than 10 valid pairs, i.e. pairs with a nonzero difference).',
+        'The normal approximation is less accurate for small samples (a rough guideline is fewer than 10 valid pairs, i.e. pairs with a nonzero difference). If the size of the difference is not meaningful and only its direction is known, use the sign test instead.',
     },
   },
 
@@ -201,7 +201,7 @@ const TESTS_EN: Record<string, TestTranslation> = {
   'chi-square-independence': {
     name: 'Chi-Square Test of Independence',
     description:
-      'Tests whether two categorical variables in a contingency table are independent (associated).',
+      'Tests whether two categorical variables in a contingency table are independent (i.e., whether they are associated).',
     explanation: {
       overview:
         'For a cross-tabulation (contingency table) of two categorical variables, this test evaluates the discrepancy between the observed counts and the counts expected under independence using the χ² statistic, to determine whether the two variables are associated.',
@@ -215,7 +215,7 @@ const TESTS_EN: Record<string, TestTranslation> = {
         'The expected count in every cell is reasonably large (a common guideline is 5 or more)',
       ],
       formulaNote:
-        '\\(O_{ij}\\) is the observed count and \\(E_{ij}\\) is the expected count. χ² approximately follows a χ² distribution with \\((r-1)(c-1)\\) degrees of freedom. This app does not apply the Yates continuity correction.',
+        '\\(O_{ij}\\) is the observed count, \\(E_{ij}\\) is the expected count, \\(R_i\\) is the total of row i, \\(C_j\\) is the total of column j, and \\(N\\) is the grand total. χ² approximately follows a χ² distribution with \\((r-1)(c-1)\\) degrees of freedom. This app does not apply the Yates continuity correction.',
       example:
         'From a cross-tabulation of smoking status (2 levels) and disease status (2 levels), examine whether smoking and disease are associated.',
       notes:
@@ -290,9 +290,12 @@ const TESTS_EN: Record<string, TestTranslation> = {
         'The observations are independent of one another',
         'The data are on an interval or ratio scale',
       ],
-      formulaNote: 'The degrees of freedom are \\(n-1\\).',
+      formulaNote:
+        '\\(\\bar{X}\\) is the sample mean, \\(\\mu_0\\) is the reference value, \\(s\\) is the unbiased standard deviation, and \\(n\\) is the sample size. The degrees of freedom are \\(n-1\\).',
       example:
         'Measure the weight of 20 packaged products and test whether the mean differs from the labeled weight of 100 g.',
+      notes:
+        'If normality is severely violated, you can run the Wilcoxon signed-rank test with the reference value entered for every pair in Condition B. This tests the differences from the reference value nonparametrically (equivalent to a one-sample Wilcoxon signed-rank test).',
     },
   },
 
@@ -304,7 +307,7 @@ const TESTS_EN: Record<string, TestTranslation> = {
       overview:
         'A method for testing the difference between the population means of two independent groups without assuming equal population variance. The degrees of freedom are adjusted using the Welch–Satterthwaite equation.',
       purpose:
-        "Use this when you would like to use an independent-samples t-test, but the two groups clearly have different variances (or very different sample sizes). It is now common practice to use Welch's test by default rather than first testing for equal variance.",
+        "Use this when you would like to use an independent-samples t-test, but the two groups clearly have different variances (or very different sample sizes). In recent years, using Welch's test from the start, rather than first testing for equal variance, has also been recommended.",
       h0: 'The population means of the two groups are equal (μ₁ = μ₂)',
       h1: 'The population means of the two groups are not equal (μ₁ ≠ μ₂)',
       assumptions: [
@@ -324,7 +327,7 @@ const TESTS_EN: Record<string, TestTranslation> = {
       overview:
         'A parametric test that simultaneously analyzes how two factors (e.g., fertilizer type × watering frequency) affect an outcome. In addition to the main effect of each factor, it can detect an interaction arising from the combination of factors.',
       purpose:
-        'Use this when you want to examine, in a single analysis, the effects of two independent factors on a dependent variable, along with their combined (interaction) effect.',
+        'Use this when you want to examine, in a single analysis, the effects of two independent variables (factors) on a dependent variable, along with their combined (interaction) effect.',
       h0: 'There is no main effect of either factor / there is no interaction (tested separately for each)',
       h1: 'There is a main effect / there is an interaction',
       assumptions: [
@@ -332,8 +335,11 @@ const TESTS_EN: Record<string, TestTranslation> = {
         'The data in each cell are normally distributed',
         'The population variance is equal across all cells',
       ],
-      formulaNote: 'An F-test is performed separately for Factor A, Factor B, and the A×B interaction.',
+      formulaNote:
+        'An F-test is performed separately for Factor A, Factor B, and the A×B interaction. With \\(a\\) levels of Factor A, \\(b\\) levels of Factor B, and \\(n\\) observations per cell, the degrees of freedom are \\((a-1,\\ ab(n-1))\\) for Factor A, \\((b-1,\\ ab(n-1))\\) for Factor B, and \\(((a-1)(b-1),\\ ab(n-1))\\) for the interaction.',
       example: 'Grow crops under 6 conditions (3 fertilizer types × 2 watering levels) and analyze the effect on yield.',
+      notes:
+        'This app supports only balanced designs with replication, in which every cell (combination of factor levels) has the same number of observations, and in which both factors are between-subjects (different subjects are measured in each cell). It cannot be used when cell sizes differ or when a factor is measured repeatedly on the same subjects.',
     },
   },
 
@@ -353,7 +359,7 @@ const TESTS_EN: Record<string, TestTranslation> = {
         'Sphericity holds (the variances of the differences between conditions are equal)',
       ],
       formulaNote:
-        'Because between-subject variability is separated out from the error term, this test has greater power than a between-subjects ANOVA. This implementation assumes sphericity and does not apply corrections such as Greenhouse-Geisser; if sphericity is doubtful, the p-value may run smaller than it should, so interpret the result with caution.',
+        'With \\(k\\) conditions and \\(n\\) subjects, the degrees of freedom are \\((k-1,\\ (k-1)(n-1))\\). Because between-subject variability is separated out from the error term, this test has greater power than a between-subjects ANOVA. This implementation assumes sphericity and does not apply corrections such as Greenhouse-Geisser; if sphericity is doubtful, the p-value may run smaller than it should, so interpret the result with caution.',
       example: 'Compare heart rate in 8 subjects before exercise, immediately after, and 30 minutes after.',
     },
   },
@@ -385,15 +391,17 @@ const TESTS_EN: Record<string, TestTranslation> = {
     description: 'Robustly tests the homogeneity of variance across two or more groups.',
     explanation: {
       overview:
-        'Tests whether the population variances of two or more groups are equal. It performs an ANOVA on the absolute deviations of each observation from its group\'s center (mean or median), which makes it robust to departures from normality.',
+        'Tests whether the population variances of two or more groups are equal. It performs an ANOVA on the absolute deviations of each observation from its group mean, which makes it more robust to departures from normality than the F-test for equality of variance.',
       purpose:
         'Use this to check the equal-variance assumption required for t-tests and ANOVA, even when the data\'s normality is questionable.',
       h0: 'The population variances of all groups are equal',
       h1: 'At least one pair of groups has a different population variance',
       assumptions: ['The groups are independent of each other', 'The data are on an interval or ratio scale'],
       formulaNote:
-        "The variant that uses the median as the center is known as the Brown-Forsythe test and is even more robust.",
+        '\\(X_{ij}\\) is the i-th observation in group j, \\(\\bar{X}_{\\cdot j}\\) is the mean of group j, \\(Z_{ij}\\) is the absolute deviation from the group mean, \\(\\bar{Z}_{\\cdot j}\\) is the mean of Z in group j, \\(\\bar{Z}_{\\cdot\\cdot}\\) is the overall mean of Z, \\(k\\) is the number of groups, and \\(N\\) is the total sample size. W follows an F-distribution with \\((k-1,\\ N-k)\\) degrees of freedom.',
       example: 'Check whether the variability of three groups is equal, as a preliminary check before running an ANOVA.',
+      notes:
+        "This app implements the original Levene's test, which is centered on the group mean. The median-centered variant (the Brown-Forsythe test) is considered more robust and is the default in some statistical software, so if your result does not match another package, check which center it uses. Each group needs at least 3 observations.",
     },
   },
 
@@ -427,11 +435,11 @@ const TESTS_EN: Record<string, TestTranslation> = {
         'The simplest nonparametric test for the difference between two paired conditions: it uses only which value is larger (the sign of the difference), not its magnitude. It is based on the binomial distribution.',
       purpose:
         'Use this when the magnitude of the difference is not meaningful (only the order matters), or when you do not want to assume the symmetry required by the Wilcoxon signed-rank test.',
-      h0: 'The probability of a positive difference equals the probability of a negative difference (p = 0.5)',
+      h0: 'The probability of a positive difference equals the probability of a negative difference (both are 0.5)',
       h1: 'The probability of a positive difference does not equal the probability of a negative difference',
       assumptions: ['The data are paired', 'The pairs are independent of one another'],
       formulaNote:
-        'This relies on the fact that, among the n pairs with a nonzero difference, the number of positive differences follows a binomial distribution B(n, 0.5).',
+        'This relies on the fact that, among the \\(n\\) pairs with a nonzero difference, the number of positive differences \\(n_{+}\\) follows a binomial distribution B(n, 0.5) (\\(n_{-}\\) is the number of negative differences). The two-sided p-value is twice the probability of observing a count no greater than the smaller of the two (capped at 1).',
       example: 'Ask 10 judges which of two products they prefer, and test whether preference is skewed toward one product.',
       notes: 'Because it uses only the sign of the difference, its statistical power is relatively low.',
     },
@@ -492,11 +500,11 @@ const TESTS_EN: Record<string, TestTranslation> = {
         'For two binary measurements on the same subjects (e.g., pass/fail before and after an intervention), this test examines whether there is asymmetry in the direction of change. It uses only the off-diagonal cells (the pairs that changed) of the 2×2 table.',
       purpose:
         'Use this when you want to test a change in a paired proportion — for example, "Did support for Product A change before and after a campaign?" Because the data are paired, the chi-square test of independence cannot be used.',
-      h0: 'There is no asymmetry in the direction of change (b and c are expected to be equal)',
+      h0: 'There is no asymmetry in the direction of change (a change from "yes" to "no" and a change from "no" to "yes" are equally likely)',
       h1: 'There is asymmetry in the direction of change',
       assumptions: ['The data are paired binary observations', 'The pairs are independent of one another'],
       formulaNote:
-        '\\(b\\) and \\(c\\) are the counts in the two off-diagonal cells where change occurred (with a continuity correction). It follows a χ² distribution with 1 degree of freedom. When b+c is small, an exact binomial method is used instead.',
+        '\\(b\\) and \\(c\\) are the counts in the two off-diagonal cells where change occurred (with a continuity correction; when \\(b = c\\), \\(\\chi^2\\) is set to 0). It approximately follows a χ² distribution with 1 degree of freedom. In this app, when the number of changed pairs \\(b+c\\) is 25 or fewer, the χ² approximation is not used; an exact two-sided p-value is computed from the binomial distribution B(b+c, 0.5) instead.',
       example: 'Survey agree/disagree before and after a debate and test whether opinion change is directional.',
     },
   },
@@ -522,6 +530,8 @@ const TESTS_EN: Record<string, TestTranslation> = {
       formulaNote:
         '\\(C_j\\) is the total for condition j, \\(R_i\\) is the total for subject i, and \\(N\\) is the grand total. It approximately follows a χ² distribution with \\(k-1\\) degrees of freedom.',
       example: 'Record whether each of 12 subjects succeeded at three tasks, and test whether the success rate differs among tasks.',
+      notes:
+        'Subjects whose result is the same under every condition (all 1s or all 0s) do not affect the statistic. The χ² approximation is less accurate when few subjects have results that differ between conditions.',
     },
   },
 
@@ -533,7 +543,7 @@ const TESTS_EN: Record<string, TestTranslation> = {
       overview:
         'For every possible pair of observations across two variables, this computes the strength of association τ from the difference between concordant pairs (where the ranking agrees) and discordant pairs (where it is reversed), and tests for no correlation.',
       purpose:
-        "Use this, like Spearman's rank correlation, when you want to examine a monotonic association — especially with small samples or when there are many tied values.",
+        "Use this, like Spearman's rank correlation, when you want to examine a monotonic association. It is used especially for data with many tied values.",
       h0: 'There is no association between the two variables (τ = 0)',
       h1: 'There is an association between the two variables (τ ≠ 0)',
       assumptions: [
@@ -544,6 +554,8 @@ const TESTS_EN: Record<string, TestTranslation> = {
       formulaNote:
         '\\(C\\) is the number of concordant pairs and \\(D\\) is the number of discordant pairs. When there are ties, τb is used. This app computes the p-value via a normal approximation (with tie correction) regardless of sample size.',
       example: 'Examine the agreement between the rankings that two judges assigned to 10 entries.',
+      notes:
+        'The normal approximation is less accurate for small samples (fewer than 10); this app does not compute an exact small-sample p-value. Correlation does not imply causation.',
     },
   },
 };
