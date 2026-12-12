@@ -24,7 +24,7 @@ export default function ExplainDetail() {
   const def = testId ? getTestById(testId) : undefined;
   const contentRef = useRef<HTMLDivElement>(null);
 
-  // MathJaxはCDNから非同期に読み込まれるため、利用可能になるまで待って数式を組版する。
+  // MathJaxは非同期に読み込まれるため、利用可能になるまで待って数式を組版する。
   // testId・localeが変わったときは下のdivをkeyで強制的に作り直す（完全な別要素として
   // マウントし直す）ことで、前回組版した<mjx-container>が残って二重表示される問題を避ける。
   useEffect(() => {

@@ -16,6 +16,7 @@
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
     "jstat": "^1.9.6",
+    "mathjax": "3.2.2",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.1",
