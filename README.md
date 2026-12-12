@@ -21,13 +21,13 @@
 - **APA形式コピー**：「t(8) = -1.90, p = .094」のような論文形式のレポート文をワンクリックでクリップボードにコピーできます
 - **日本語／英語切り替え**：ホーム画面（検定選択画面）右上のボタンで切り替えます。以後の全画面・全23検定の解説・検定選択ガイドがその言語で表示されます。初回はブラウザの言語設定から自動判定し、以後の選択はブラウザに保存されます
 
-## 公開・収益化に向けたページ
+## 固定ページ
 
 - `/about` サイトについて（運営者情報）
 - `/faq` よくある質問
 - `/verification` 計算結果の検証について（検算の方法・サンプルデータ・既知の制限事項・計算に関する修正履歴）
 - `/contact` お問い合わせ（連絡先メールアドレスは`src/pages/ContactPage.tsx`の`CONTACT_EMAIL`で管理）
-- `/privacy` プライバシーポリシー（Google AdSenseの広告配信、Google Fonts・jsDelivrからの読み込みについての説明を含む）
+- `/privacy` プライバシーポリシー（アクセス解析、Google Fontsの読み込みについての説明を含む。広告は掲載していない）
 - `/terms` 利用規約
 - `/credits` オープンソースライセンス（利用しているソフトウェアとフォントの一覧）
 
@@ -71,9 +71,9 @@ SPAはそのままだと全ルートが同じHTML（同じtitle・description）
 - Tailwind CSS（配色は `tailwind.config.js` に定義）
 - React Router（画面遷移）
 - jStat（確率分布）・simple-statistics（記述統計）
-- MathJax v3（CDN読み込み・バージョン固定、説明ページの数式表示）
+- MathJax v3（説明ページの数式表示。npmパッケージ `mathjax` を3.2.2に固定し、このサイト自身から配信する。`vite.config.ts` が `public/vendor/mathjax` へ自動コピー）
 - Noto Sans JP（Google Fonts）
-- Vercel（ホスティング）・Vercel Analytics（アクセス解析）・Google AdSense（広告。スクリプト設置済み）
+- Vercel（ホスティング）・Vercel Analytics（アクセス解析）
 
 ## ディレクトリ構成
 
@@ -99,11 +99,20 @@ scripts/
 public/
   favicon.svg   ファビコン
   og-image.png  共有時のサムネイル画像
+  mathjax-config.js  数式表示（MathJax）の設定
+  vendor/mathjax/    MathJax本体（自動コピーされる。Gitの管理対象外）
 tsconfig.scripts.json  scripts/ 以下を型チェックの対象にする設定
 vercel.json     Vercelデプロイ設定（末尾スラッシュなしに正規化。操作途中の画面
                 /params・/input・/result には app-shell.html を返す。
-                それ以外で該当ファイルが無いURLは 404.html がステータス404で返る）
+                それ以外で該当ファイルが無いURLは 404.html がステータス404で返る。
+                セキュリティ用のHTTPヘッダーもここで設定している）
 ```
+
+## セキュリティ
+
+- サーバー側のプログラム・データベース・ログイン機能は無く、入力データは保存も送信もしません
+- `vercel.json` でセキュリティ用のHTTPヘッダーを設定しています。中心はCSP（Content-Security-Policy）で、**このサイト自身のファイル以外のスクリプトは実行されません**。外部のスクリプト・画像・通信先を追加するときは、CSPにその配信元を追加する必要があります（追加しないとブラウザに拒否され、動きません）。同じ理由で、`index.html` にスクリプトを直接書くこともできません（別ファイルにして読み込みます）
+- 外部から読み込むのは Google Fonts（フォント）だけです
 
 ## 免責事項
 

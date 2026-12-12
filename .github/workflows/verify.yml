@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
 
+# このワークフローに与える権限は「リポジトリの読み取り」だけにする
+# （チェックを実行するだけで、リポジトリへの書き込みは必要ないため）
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest

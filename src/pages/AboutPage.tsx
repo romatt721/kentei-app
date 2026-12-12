@@ -42,7 +42,7 @@ const CONTENT: Record<
       {
         heading: '運営形態',
         paragraphs: [
-          '本サイトは個人が運営する非営利目的中心のサービスです。運営費用（ドメイン・インフラ等）の補填のため、Google等の第三者配信事業者による広告を掲載する場合があります。広告に伴うCookieの利用等についてはプライバシーポリシーをご覧ください。',
+          '本サイトは個人が非営利で運営しているサービスです。広告は掲載していません。',
         ],
       },
     ],
@@ -78,7 +78,7 @@ const CONTENT: Record<
       {
         heading: 'Operation',
         paragraphs: [
-          'This site is operated by an individual, primarily on a non-commercial basis. To help cover operating costs (domain, infrastructure, etc.), it may display ads served by third-party vendors such as Google. See the Privacy Policy for details on the use of cookies for advertising.',
+          'This site is operated by an individual on a non-commercial basis. It does not display advertisements.',
         ],
       },
     ],

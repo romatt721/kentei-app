@@ -14,6 +14,8 @@ dist-ssr
 .prerender
 # 他の統計ソフトとの照合（npm run crosscheck）の出力
 .crosscheck
+# 数式表示ライブラリ MathJax のコピー（vite.config.ts が node_modules/mathjax から自動で作る）
+public/vendor
 *.local
 
 # Editor directories and files

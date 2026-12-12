@@ -58,7 +58,7 @@ const STATIC_PAGES: Record<Locale, Record<string, StaticMeta>> = {
     '/privacy': {
       title: 'プライバシーポリシー',
       description:
-        '本サイトにおける個人情報・Cookie・アクセス解析・広告配信の取り扱いについて説明します。入力された数値データはサーバーに送信されません。',
+        '本サイトにおける個人情報・Cookie・アクセス解析の取り扱いについて説明します。入力された数値データはサーバーに送信されません。広告は掲載していません。',
     },
     '/terms': {
       title: '利用規約',
@@ -106,7 +106,7 @@ const STATIC_PAGES: Record<Locale, Record<string, StaticMeta>> = {
     '/privacy': {
       title: 'Privacy Policy',
       description:
-        'How this site handles personal data, cookies, analytics and advertising. The numbers you enter are never sent to a server.',
+        'How this site handles personal data, cookies and analytics. The numbers you enter are never sent to a server, and the site shows no ads.',
     },
     '/terms': {
       title: 'Terms of Use',

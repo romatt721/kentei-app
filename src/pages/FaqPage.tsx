@@ -49,7 +49,7 @@ const CONTENT: Record<'ja' | 'en', { title: string; subtitle: string; items: Faq
       },
       {
         q: '広告は表示されますか？',
-        a: '本サイトはGoogle等の第三者配信事業者による広告を表示する場合があります。広告配信に伴うCookieの利用等について詳しくは、プライバシーポリシーをご覧ください。',
+        a: '表示されません。本サイトは広告を掲載しておらず、広告配信サービスも利用していません。',
       },
       {
         q: '不具合の報告や機能のご要望はどこに連絡すればよいですか？',
@@ -99,7 +99,7 @@ const CONTENT: Record<'ja' | 'en', { title: string; subtitle: string; items: Faq
       },
       {
         q: 'Are ads shown on this site?',
-        a: 'This site may display ads served by third-party vendors, including Google. See the Privacy Policy for details on the use of cookies for advertising.',
+        a: 'No. This site does not display advertisements and does not use any advertising service.',
       },
       {
         q: 'Where can I report a bug or request a feature?',
